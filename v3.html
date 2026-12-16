@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Korean Morpheme Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      /* Anthropic / Claude Warm Editorial Design Tokens */
+      --canvas: #FAF9F5;
+      --surface-soft: #F5F0E8;
+      --surface-card: #F0EEE6;
+      --surface-cream-strong: #E8E0D2;
+      --hairline: #E5E2D9;
+      --hairline-soft: #EBE6DF;
+
+      --surface-dark: #191919;
+      --surface-dark-deep: #141413;
+      --surface-dark-elevated: #262624;
+      --surface-dark-soft: #1F1E1B;
+
+      --primary: #D97757;
+      --primary-active: #C6613F;
+      --primary-soft: rgba(217, 119, 87, 0.16);
+      --primary-soft-strong: rgba(217, 119, 87, 0.26);
+
+      --ink: #141413;
+      --body: #3D3D3A;
+      --muted: #5E5D59;
+      --muted-soft: #8E8B82;
+      --on-primary: #FFFFFF;
+      --on-dark: #FAF9F5;
+      --on-dark-soft: #A09D96;
+
+      --accent-teal: #5DB8A6;
+      --accent-amber: #E8A55A;
+      --success: #5DB872;
+      --error: #C64545;
+
+      --font-serif: 'Newsreader', 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-kr: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .font-editorial {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+
+    .font-hangul {
+      font-family: var(--font-kr);
+      word-break: keep-all;
+    }
+
+    .font-code {
+      font-family: var(--font-mono);
+    }
+
+    /* Sticky Top Navigation (64px height on warm cream canvas) */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 64px;
+      background-color: rgba(250, 249, 245, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    /* Primary Coral CTA Button */
+    .btn-coral {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn-coral:active {
+      background-color: var(--primary-active);
+    }
+
+    .btn-coral:disabled {
+      background-color: #E6DFD8;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    /* Secondary Cream Button with Hairline */
+    .btn-cream {
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.14s ease;
+    }
+
+    .btn-cream:active {
+      background-color: var(--surface-card);
+    }
+
+    /* Secondary Button on Dark Navy Surface */
+    .btn-on-dark {
+      background-color: var(--surface-dark-elevated);
+      color: var(--on-dark);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(250, 249, 245, 0.1);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.14s ease;
+    }
+
+    .btn-on-dark:active {
+      background-color: #32322F;
+    }
+
+    /* Preset Category Tabs */
+    .category-tab {
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-kr);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .category-tab.active {
+      background-color: var(--surface-card);
+      color: var(--ink);
+      border-color: var(--hairline);
+    }
+
+    /* Sentence Card (Warm Light Cream #F0EEE6) */
+    .sentence-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 22px 24px;
+      transition: border-color 0.16s ease;
+    }
+
+    .sentence-card.has-active-token {
+      border-color: rgba(217, 119, 87, 0.55);
+    }
+
+    /* Seamless Hangul Morpheme Tokens:
+       - No outlines or borders around individual chips
+       - Background-only hover/active fill
+       - Warm coral tint + subtle bottom indicator on active/stem tokens */
+    .hangul-line {
+      font-family: var(--font-kr);
+      font-size: 1.375rem;
+      line-height: 2.1;
+      color: var(--ink);
+      word-break: keep-all;
+      letter-spacing: -0.01em;
+    }
+
+    @media (min-width: 640px) {
+      .hangul-line {
+        font-size: 1.5rem;
+      }
+    }
+
+    .morpheme-token {
+      display: inline;
+      padding: 3px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      background-color: transparent;
+      transition: background-color 0.13s ease, color 0.13s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle warm tint on hover/tap — background only, zero outline */
+    .morpheme-token:hover {
+      background-color: rgba(20, 20, 19, 0.07);
+    }
+
+    .morpheme-token.role-stem:hover {
+      background-color: var(--primary-soft);
+    }
+
+    /* Active / Selected Morpheme State */
+    .morpheme-token.selected {
+      background-color: var(--primary-soft-strong);
+      color: var(--ink);
+      box-shadow: inset 0 -2px 0 var(--primary);
+    }
+
+    /* Real-world Korean word space (eojeol boundary) */
+    .space-gap {
+      display: inline-block;
+      width: 0.42em;
+    }
+
+    /* Active Recall Translation Blur */
+    .translation-blur {
+      filter: blur(5px);
+      user-select: none;
+      opacity: 0.65;
+    }
+
+    /* Dark Navy Product Surface (#191919) for Inspector & API Drawer */
+    .dark-product-card {
+      background-color: var(--surface-dark);
+      color: var(--on-dark);
+      border-radius: 12px;
+      border: 1px solid rgba(250, 249, 245, 0.08);
+    }
+
+    /* Desktop Hover Tooltip (Dark Navy Chrome) */
+    .hover-tooltip {
+      display: none;
+      position: fixed;
+      z-index: 50;
+      max-width: 290px;
+      background-color: var(--surface-dark);
+      color: var(--on-dark);
+      border: 1px solid rgba(250, 249, 245, 0.14);
+      padding: 12px 14px;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .hover-tooltip.visible {
+        display: block;
+      }
+    }
+
+    /* Mobile Bottom Sheet vs Desktop Sticky Inspector */
+    @media (max-width: 767px) {
+      .inspector-shell {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        z-index: 45;
+        transform: translateY(calc(100% + 24px));
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+      }
+
+      .inspector-shell.open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .inspector-shell {
+        position: sticky;
+        top: 88px;
+      }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5D0C5;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-36 md:pb-16">
+
+  <!-- Sticky Top Bar (64px height on warm cream canvas) -->
+  <header class="top-nav">
+    <div class="max-w-[1140px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Anthropic-inspired Radial Spike Mark -->
+        <svg class="w-5 h-5 shrink-0 text-[#D97757]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2V22M2 12H22M4.93 4.93L19.07 19.07M19.07 4.93L4.93 19.07" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+        </svg>
+        <span class="font-editorial text-[22px] sm:text-[25px] text-[#141413] truncate">
+          Korean Morpheme Explorer
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="recallToggleBtn" type="button" class="btn-cream !h-9 !px-3 text-xs sm:text-sm" title="Blur English translations to practice active recall">
+          <span id="recallDot" class="w-2 h-2 rounded-full bg-[#8E8B82]"></span>
+          <span class="hidden sm:inline">Active Recall</span>
+          <span class="sm:hidden">Recall</span>
+        </button>
+
+        <button id="keyToggleBtn" type="button" class="btn-cream !h-9 !px-3 text-xs sm:text-sm">
+          <span id="keyStatusDot" class="w-2 h-2 rounded-full bg-[#8E8B82]"></span>
+          <span>API Key</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <div class="max-w-[1140px] mx-auto px-4 sm:px-6 pt-6 sm:pt-9">
+
+    <!-- Collapsible Dark Navy API Key & Cache Drawer -->
+    <section id="keyDrawer" class="hidden mb-6 dark-product-card p-5 sm:p-6" aria-label="Gemini API Key Settings">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="font-code text-[11px] uppercase tracking-[1.5px] text-[#D97757] block mb-1">
+            Live Generation &amp; Cache
+          </span>
+          <h2 class="text-[15px] font-medium text-[#FAF9F5] m-0">
+            Personal Gemini API Key (Stored in Browser LocalStorage)
+          </h2>
+        </div>
+        <span id="cacheCountBadge" class="font-code text-xs text-[#A09D96] bg-[#262624] px-3 py-1 rounded-full self-start sm:self-auto">
+          0 cached sets
+        </span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input
+          id="apiKeyInput"
+          type="password"
+          placeholder="AIzaSy... (paste your Gemini API key)"
+          autocomplete="off"
+          class="font-code text-sm flex-1 h-10 px-3.5 rounded-[8px] bg-[#262624] text-[#FAF9F5] placeholder-[#8E8B82] border border-[#363532] focus:outline-none focus:border-[#D97757]"
+        />
+        <div class="flex items-center gap-2">
+          <button id="saveKeyBtn" type="button" class="btn-coral !h-10 flex-1 sm:flex-initial">Save Key</button>
+          <button id="clearKeyBtn" type="button" class="btn-on-dark !h-10">Clear Key</button>
+          <button id="clearCacheBtn" type="button" class="btn-on-dark !h-10" title="Clear cached study sets">Purge Cache</button>
+        </div>
+      </div>
+      <p id="keyStatusText" class="text-xs text-[#A09D96] mt-2.5 mb-0">
+        Your key never leaves this browser except when calling Google's Gemini API directly.
+      </p>
+    </section>
+
+    <!-- Target Input Bar & Preset Category Tabs -->
+    <section class="bg-[#F0EEE6] border border-[#E5E2D9] rounded-[12px] p-4 sm:p-6 mb-7">
+      <form id="searchForm" class="flex flex-col sm:flex-row gap-2.5 mb-4">
+        <div class="relative flex-1 flex items-center">
+          <input
+            id="targetInput"
+            type="text"
+            value="듣다"
+            placeholder="Enter a Korean verb, noun, particle, or pattern (e.g., 듣다, 에서, -기 때문에)..."
+            aria-label="Korean target word or grammar pattern"
+            class="font-hangul w-full h-[40px] px-3.5 text-[16px] bg-[#FAF9F5] text-[#141413] placeholder-[#8E8B82] border border-[#E5E2D9] rounded-[8px] focus:outline-none focus:border-[#D97757]"
+          />
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="generateBtn" type="submit" class="btn-coral flex-1 sm:flex-initial">
+            <span>Generate</span>
+          </button>
+          <button
+            id="forceRefreshBtn"
+            type="button"
+            class="btn-cream !px-3"
+            title="Bypass cache and regenerate fresh examples"
+            aria-label="Regenerate fresh examples"
+          >
+            <svg class="w-4 h-4 text-[#3D3D3A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span class="text-xs text-[#5E5D59] hidden sm:inline">Refresh</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E5E2D9]">
+        <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Preset study targets">
+          <span class="text-xs font-medium text-[#5E5D59] mr-1.5">Presets:</span>
+          <button class="category-tab active" type="button" data-preset="듣다">듣다</button>
+          <button class="category-tab" type="button" data-preset="준비하다">준비하다</button>
+          <button class="category-tab" type="button" data-preset="-아/어서">-아/어서</button>
+          <button id="savedFilterBtn" class="category-tab hidden" type="button" data-filter="saved">
+            Saved (<span id="savedCount">0</span>)
+          </button>
+        </div>
+        <span id="sourceModeLabel" class="font-code text-[11px] text-[#5E5D59]">
+          Built-in preset
+        </span>
+      </div>
+    </section>
+
+    <!-- Status / Error Banner -->
+    <div id="statusBanner" class="hidden mb-6 px-4 py-3 rounded-[8px] text-sm border" role="status"></div>
+
+    <!-- Editorial Two-Column Workspace (Left: Target Header + 5 Sentence Cards | Right: Sticky Dark Inspector on Desktop) -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-7 items-start">
+
+      <!-- Left Editorial Column (7 cols on desktop) -->
+      <div class="md:col-span-7 lg:col-span-8">
+
+        <!-- Target Summary Header -->
+        <section id="targetSummary" class="mb-7 pb-6 border-b border-[#E5E2D9]" aria-label="Target lexical and grammar summary"></section>
+
+        <!-- 5 Sentence Cards Feed -->
+        <main id="sentencesFeed" class="flex flex-col gap-4" aria-label="Contextual example sentences"></main>
+      </div>
+
+      <!-- Right Column: Morpheme Inspector (Dark Navy #191919 Product Surface) -->
+      <aside class="md:col-span-5 lg:col-span-4 inspector-shell" id="inspectorShell" aria-label="Morpheme inspector">
+        <div class="dark-product-card p-5 sm:p-6">
+          <!-- Inspector Top Utility Bar -->
+          <div class="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-[#262624]">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#D97757]"></span>
+              <span class="font-code text-[11px] uppercase tracking-[1.5px] text-[#A09D96]">
+                Morpheme Inspector
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                id="prevTokenBtn"
+                type="button"
+                class="w-7 h-7 rounded-[6px] bg-[#262624] text-[#FAF9F5] flex items-center justify-center text-xs disabled:opacity-35"
+                title="Previous morpheme"
+                aria-label="Previous morpheme"
+              >
+                ←
+              </button>
+              <button
+                id="nextTokenBtn"
+                type="button"
+                class="w-7 h-7 rounded-[6px] bg-[#262624] text-[#FAF9F5] flex items-center justify-center text-xs disabled:opacity-35"
+                title="Next morpheme"
+                aria-label="Next morpheme"
+              >
+                →
+              </button>
+              <button
+                id="inspCloseBtn"
+                type="button"
+                class="md:hidden ml-1 px-2.5 h-7 rounded-[6px] bg-[#262624] text-[#A09D96] text-xs font-medium"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+
+          <!-- Empty State (Desktop before any token is clicked) -->
+          <div id="inspectorEmptyState" class="py-6 text-center">
+            <p class="font-editorial text-xl text-[#FAF9F5] mb-1.5">
+              Select any morpheme
+            </p>
+            <p class="text-sm text-[#A09D96] m-0 leading-relaxed">
+              Hover or tap any stem, particle, conjugation marker, or ending in the sentences to inspect how it shifts meaning and form.
+            </p>
+          </div>
+
+          <!-- Populated Morpheme Detail State -->
+          <div id="inspectorContent" class="hidden">
+            <!-- Prominent Surface + Secondary Role & Sino-Korean zh Badges to the Right -->
+            <div class="flex items-baseline flex-wrap gap-2.5 mb-2">
+              <span id="inspSurface" class="font-hangul text-[32px] leading-tight font-medium text-[#FAF9F5]"></span>
+
+              <span id="inspRole" class="font-code text-[11px] uppercase tracking-[1px] px-2.5 py-1 rounded-full bg-[#262624] text-[#FAF9F5] border border-[#363532]"></span>
+
+              <span id="inspZh" class="hidden font-hangul text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#D97757] text-white"></span>
+            </div>
+
+            <!-- Dictionary / Base Form Arrow -->
+            <div id="inspBaseRow" class="mb-4">
+              <span id="inspBase" class="font-hangul text-sm text-[#E8A55A]"></span>
+            </div>
+
+            <!-- English Meaning -->
+            <div class="bg-[#1F1E1B] border border-[#262624] rounded-[8px] p-3.5 mb-3">
+              <span class="font-code text-[10px] uppercase tracking-[1.4px] text-[#8E8B82] block mb-1">
+                Meaning
+              </span>
+              <p id="inspMeaning" class="text-[15px] text-[#FAF9F5] m-0 leading-snug"></p>
+            </div>
+
+            <!-- Stem Shift / Grammar Effect -->
+            <div class="bg-[#1F1E1B] border border-[#262624] rounded-[8px] p-3.5">
+              <span class="font-code text-[10px] uppercase tracking-[1.4px] text-[#8E8B82] block mb-1">
+                Grammar &amp; Stem Shift
+              </span>
+              <p id="inspEffect" class="text-[13.5px] text-[#A09D96] m-0 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Desktop Floating Hover Tooltip -->
+  <div id="hoverTooltip" class="hover-tooltip" aria-hidden="true"></div>
+
+  <script>
+    const STORAGE_KEY_API = "kme_claude_gemini_api_key_v1";
+    const CACHE_PREFIX = "kme_claude_study_cache_v1_";
+    const SAVED_SENTENCES_KEY = "kme_claude_saved_sentences_v1";
+
+    /* Pre-loaded curated datasets for the 3 core presets */
+    const PRESET_DATA = {
+      "듣다": {
+        target: {
+          input: "듣다",
+          type: "verb",
+          dictionaryForm: "듣다",
+          isSinoKorean: false,
+          zh: null,
+          stemNotes: "ㄷ-irregular verb: stem 듣- shifts to 들- before vowel-initial endings (들었어요, 들어요, 들을게요), and stays 듣- before consonant-initial endings (듣고)."
+        },
+        sentences: [
+          {
+            id: "s1",
+            slotMix: ["who", "what", "how"],
+            omittedSlots: ["when", "where"],
+            hangul: "친구가 그 노래를 조용히 들었어요.",
+            translation: "My friend listened to that song quietly.",
+            tokens: [
+              { id: "t1", surface: "친구", role: "stem", baseForm: "친구", isSinoKorean: false, zh: null, meaning: "friend", stemEffect: "Noun stem taking subject particle -가." },
+              { id: "t2", surface: "가", role: "particle", baseForm: "이/가", isSinoKorean: false, zh: null, meaning: "subject marker", stemEffect: "Attaches after vowel-final noun without altering the stem." },
+              { id: "t3", surface: "그", role: "determiner", baseForm: "그", isSinoKorean: false, zh: null, meaning: "that (shared context)", stemEffect: "Demonstrative modifier preceding 노래." },
+              { id: "t4", surface: "노래", role: "stem", baseForm: "노래", isSinoKorean: false, zh: null, meaning: "song", stemEffect: "Direct object noun taking -를." },
+              { id: "t5", surface: "를", role: "particle", baseForm: "을/를", isSinoKorean: false, zh: null, meaning: "object marker", stemEffect: "Marks 노래 as the direct object." },
+              { id: "t6", surface: "조용히", role: "adverb", baseForm: "조용하다", isSinoKorean: true, zh: "從容", meaning: "quietly / calmly", stemEffect: "Derived from Sino-Korean root 從容 + adverbial suffix -히." },
+              { id: "t7", surface: "들", role: "stem", baseForm: "듣다", isSinoKorean: false, zh: null, meaning: "to listen / hear", stemEffect: "ㄷ-irregular shift: 듣- changes to 들- before vowel-initial -었-." },
+              { id: "t8", surface: "었", role: "conjugation", baseForm: "-았/었-", isSinoKorean: false, zh: null, meaning: "past tense", stemEffect: "Past infix attaching to dark-vowel stem 들-." },
+              { id: "t9", surface: "어요", role: "ending", baseForm: "-아요/어요", isSinoKorean: false, zh: null, meaning: "polite informal ending", stemEffect: "Closes declarative sentence in polite speech." }
+            ]
+          },
+          {
+            id: "s2",
+            slotMix: ["when", "where", "what"],
+            omittedSlots: ["who", "how"],
+            hangul: "아침에 카페에서 뉴스를 듣고 있어요.",
+            translation: "Listening to the news at a cafe in the morning.",
+            tokens: [
+              { id: "t1", surface: "아침", role: "stem", baseForm: "아침", isSinoKorean: false, zh: null, meaning: "morning", stemEffect: "Time noun paired with -에." },
+              { id: "t2", surface: "에", role: "particle", baseForm: "에", isSinoKorean: false, zh: null, meaning: "time marker", stemEffect: "Marks when the action occurs." },
+              { id: "t3", surface: "카페", role: "stem", baseForm: "카페", isSinoKorean: false, zh: null, meaning: "cafe", stemEffect: "Location noun taking dynamic place marker -에서." },
+              { id: "t4", surface: "에서", role: "particle", baseForm: "에서", isSinoKorean: false, zh: null, meaning: "place of action", stemEffect: "Indicates where the listening activity takes place." },
+              { id: "t5", surface: "뉴스", role: "stem", baseForm: "뉴스", isSinoKorean: false, zh: null, meaning: "news", stemEffect: "Object noun taking -를." },
+              { id: "t6", surface: "를", role: "particle", baseForm: "을/를", isSinoKorean: false, zh: null, meaning: "object marker", stemEffect: "Marks 뉴스 as the direct object." },
+              { id: "t7", surface: "듣", role: "stem", baseForm: "듣다", isSinoKorean: false, zh: null, meaning: "to listen", stemEffect: "Retains final ㄷ before consonant-initial connector -고." },
+              { id: "t8", surface: "고", role: "pattern", baseForm: "-고 있다", isSinoKorean: false, zh: null, meaning: "progressive connector", stemEffect: "Links main verb stem 듣- to auxiliary 있다." },
+              { id: "t9", surface: "있", role: "stem", baseForm: "있다", isSinoKorean: false, zh: null, meaning: "to be (ongoing)", stemEffect: "Auxiliary verb expressing action in progress." },
+              { id: "t10", surface: "어요", role: "ending", baseForm: "-아요/어요", isSinoKorean: false, zh: null, meaning: "polite informal ending", stemEffect: "Closes progressive clause politely." }
+            ]
+          },
+          {
+            id: "s3",
+            slotMix: ["what"],
+            omittedSlots: ["who", "when", "where", "how"],
+            hangul: "그 말 진짜 들었어요?",
+            translation: "Did you really hear that?",
+            tokens: [
+              { id: "t1", surface: "그", role: "determiner", baseForm: "그", isSinoKorean: false, zh: null, meaning: "that", stemEffect: "Refers to previously mentioned words." },
+              { id: "t2", surface: "말", role: "stem", baseForm: "말", isSinoKorean: false, zh: null, meaning: "words / remark", stemEffect: "Object particle -을 is naturally dropped in spoken Korean." },
+              { id: "t3", surface: "진짜", role: "adverb", baseForm: "진짜", isSinoKorean: true, zh: "真實", meaning: "really / truly", stemEffect: "Sino-Korean compound 真實 functioning colloquially as an adverb." },
+              { id: "t4", surface: "들", role: "stem", baseForm: "듣다", isSinoKorean: false, zh: null, meaning: "to hear", stemEffect: "ㄷ-irregular shift: 듣- becomes 들- before vowel -었-." },
+              { id: "t5", surface: "었", role: "conjugation", baseForm: "-았/었-", isSinoKorean: false, zh: null, meaning: "past tense", stemEffect: "Marks completed past experience." },
+              { id: "t6", surface: "어요", role: "ending", baseForm: "-아요/어요", isSinoKorean: false, zh: null, meaning: "polite question ending", stemEffect: "Rising intonation turns declarative form into a question." }
+            ]
+          },
+          {
+            id: "s4",
+            slotMix: ["who", "where", "what"],
+            omittedSlots: ["when", "how"],
+            hangul: "학생들이 교실에서 설명을 잘 들어요.",
+            translation: "Students listen well to the explanation in the classroom.",
+            tokens: [
+              { id: "t1", surface: "학생", role: "stem", baseForm: "학생", isSinoKorean: true, zh: "學生", meaning: "student", stemEffect: "Sino-Korean noun 學生." },
+              { id: "t2", surface: "들", role: "particle", baseForm: "-들", isSinoKorean: false, zh: null, meaning: "plural marker", stemEffect: "Pluralizes human noun 학생." },
+              { id: "t3", surface: "이", role: "particle", baseForm: "이/가", isSinoKorean: false, zh: null, meaning: "subject marker", stemEffect: "Attaches after consonant-final 들." },
+              { id: "t4", surface: "교실", role: "stem", baseForm: "교실", isSinoKorean: true, zh: "教室", meaning: "classroom", stemEffect: "Sino-Korean compound 教室." },
+              { id: "t5", surface: "에서", role: "particle", baseForm: "에서", isSinoKorean: false, zh: null, meaning: "place of action", stemEffect: "Marks the setting where listening takes place." },
+              { id: "t6", surface: "설명", role: "stem", baseForm: "설명", isSinoKorean: true, zh: "說明", meaning: "explanation", stemEffect: "Sino-Korean noun 說明 taking object marker -을." },
+              { id: "t7", surface: "을", role: "particle", baseForm: "을/를", isSinoKorean: false, zh: null, meaning: "object marker", stemEffect: "Attaches after consonant-final 설명." },
+              { id: "t8", surface: "잘", role: "adverb", baseForm: "잘", isSinoKorean: false, zh: null, meaning: "well / attentively", stemEffect: "Manner adverb placed directly before the verb." },
+              { id: "t9", surface: "들", role: "stem", baseForm: "듣다", isSinoKorean: false, zh: null, meaning: "to listen", stemEffect: "ㄷ-irregular shift: 듣- shifts to 들- before vowel -어요." },
+              { id: "t10", surface: "어요", role: "ending", baseForm: "-아요/어요", isSinoKorean: false, zh: null, meaning: "polite present ending", stemEffect: "Expresses habitual or general present action." }
+            ]
+          },
+          {
+            id: "s5",
+            slotMix: ["when", "how"],
+            omittedSlots: ["who", "what", "where"],
+            hangul: "밤에 이어폰으로 작게 들을게요.",
+            translation: "I'll listen quietly with earphones at night.",
+            tokens: [
+              { id: "t1", surface: "밤", role: "stem", baseForm: "밤", isSinoKorean: false, zh: null, meaning: "night", stemEffect: "Time noun paired with -에." },
+              { id: "t2", surface: "에", role: "particle", baseForm: "에", isSinoKorean: false, zh: null, meaning: "time marker", stemEffect: "Specifies nighttime." },
+              { id: "t3", surface: "이어폰", role: "stem", baseForm: "이어폰", isSinoKorean: false, zh: null, meaning: "earphones", stemEffect: "Consonant-final noun taking instrumental -으로." },
+              { id: "t4", surface: "으로", role: "particle", baseForm: "(으)로", isSinoKorean: false, zh: null, meaning: "by means of / with", stemEffect: "Uses -으로 after consonant ㄴ." },
+              { id: "t5", surface: "작", role: "stem", baseForm: "작다", isSinoKorean: false, zh: null, meaning: "small / low (volume)", stemEffect: "Adjective stem converted to adverb via -게." },
+              { id: "t6", surface: "게", role: "ending", baseForm: "-게", isSinoKorean: false, zh: null, meaning: "adverbializer (-ly / softly)", stemEffect: "Turns 작다 into a manner modifier for listening." },
+              { id: "t7", surface: "들", role: "stem", baseForm: "듣다", isSinoKorean: false, zh: null, meaning: "to listen", stemEffect: "ㄷ-irregular shift: 듣- changes to 들- before vowel -을게요." },
+              { id: "t8", surface: "을게요", role: "ending", baseForm: "-(으)ㄹ게요", isSinoKorean: false, zh: null, meaning: "polite intention / promise", stemEffect: "Conveys speaker's considerate promise to the listener." }
+            ]
+          }
+        ]
+      },
+      "준비하다": {
+        target: {
+          input: "준비하다",
+          type: "verb",
+          dictionaryForm: "준비하다",
+          isSinoKorean: true,
+          zh: "準備",
+          stemNotes: "Sino-Korean noun 준비 (準備) + 하다. Before -아/어, 하다 contracts to 해 (준비해서, 준비해요); before -았/었-, it contracts to 했 (준비했어요)."
+        },
+        sentences: [
+          {
+            id: "s1",
+            slotMix: ["who", "when", "what"],
+            omittedSlots: ["where", "how"],
+            hangul: "제가 내일 발표 자료를 준비할게요.",
+            translation: "I'll prepare the presentation materials tomorrow.",
+            tokens: [
+              { id: "t1", surface: "제", role: "pronoun", baseForm: "저", isSinoKorean: false, zh: null, meaning: "I (humble)", stemEffect: "Humble pronoun 저 fused with subject particle -가." },
+              { id: "t2", surface: "가", role: "particle", baseForm: "이/가", isSinoKorean: false, zh: null, meaning: "subject marker", stemEffect: "Identifies the speaker as agent." },
+              { id: "t3", surface: "내일", role: "stem", baseForm: "내일", isSinoKorean: true, zh: "來日", meaning: "tomorrow", stemEffect: "Sino-Korean time noun 來日 used without -에." },
+              { id: "t4", surface: "발표", role: "stem", baseForm: "발표", isSinoKorean: true, zh: "發表", meaning: "presentation", stemEffect: "Sino-Korean compound 發表 modifying 자료." },
+              { id: "t5", surface: "자료", role: "stem", baseForm: "자료", isSinoKorean: true, zh: "資料", meaning: "materials / data", stemEffect: "Sino-Korean compound 資料 taking -를." },
+              { id: "t6", surface: "를", role: "particle", baseForm: "을/를", isSinoKorean: false, zh: null, meaning: "object marker", stemEffect: "Marks 발표 자료 as direct object." },
+              { id: "t7", surface: "준비", role: "stem", baseForm: "준비하다", isSinoKorean: true, zh: "準備", meaning: "preparation", stemEffect: "Sino-Korean root 準備 forming the verb base." },
+              { id: "t8", surface: "하", role: "stem", baseForm: "하다", isSinoKorean: false, zh: null, meaning: "to do", stemEffect: "Open vowel stem taking -ㄹ게요." },
+              { id: "t9", surface: "ㄹ게요", role: "ending", baseForm: "-(으)ㄹ게요", isSinoKorean: false, zh: null, meaning: "polite promise / intention", stemEffect: "Attaches ㄹ directly beneath vowel stem 하." }
+            ]
+          },
+          {
+            id: "s2",
+            slotMix: ["how"],
+            omittedSlots: ["who", "what", "when", "where"],
+            hangul: "미리 준비해서 괜찮아요.",
+            translation: "It's okay because I prepared in advance.",
+            tokens: [
+              { id: "t1", surface: "미리", role: "adverb", baseForm: "미리", isSinoKorean: false, zh: null, meaning: "in advance / beforehand", stemEffect: "Modifies preparation timing/manner." },
+              { id: "t2", surface: "준비", role: "stem", baseForm: "준비하다", isSinoKorean: true, zh: "準備", meaning: "preparation", stemEffect: "Sino-Korean root 準備." },
+              { id: "t3", surface: "해", role: "stem", baseForm: "하다", isSinoKorean: false, zh: null, meaning: "to do", stemEffect: "여-irregular contraction: 하 + -아/어 contracts to 해." },
+              { id: "t4", surface: "서", role: "pattern", baseForm: "-아/어서", isSinoKorean: false, zh: null, meaning: "because / so", stemEffect: "Connects prior preparation as the reason for being okay." },
+              { id: "t5", surface: "괜찮", role: "stem", baseForm: "괜찮다", isSinoKorean: false, zh: null, meaning: "to be fine / okay", stemEffect: "Adjective stem with bright vowel ㅏ." },
+              { id: "t6", surface: "아요", role: "ending", baseForm: "-아요/어요", isSinoKorean: false, zh: null, meaning: "polite ending", stemEffect: "Bright vowel stem takes -아요." }
+            ]
+          },
+          {
+            id: "s3",
+            slotMix: ["where", "what"],
+            omittedSlots: ["who", "when", "how"],
+            hangul: "부엌에서 저녁을 준비하고 있어요.",
+            translation: "Preparing dinner in the kitchen.",
+            tokens: [
+              { id: "t1", surface: "부엌", role: "stem", baseForm: "부엌", isSinoKorean: false, zh: null, meaning: "kitchen", stemEffect: "Location noun taking action-place particle -에서." },
+              { id: "t2", surface: "에서", role: "particle", baseForm: "에서", isSinoKorean: false, zh: null, meaning: "place of action", stemEffect: "Indicates where dinner is being prepared." },
+              { id: "t3", surface: "저녁", role: "stem", baseForm: "저녁", isSinoKorean: false, zh: null, meaning: "dinner / evening", stemEffect: "Consonant-final noun taking -을." },
+              { id: "t4", surface: "을", role: "particle", baseForm: "을/를", isSinoKorean: false, zh: null, meaning: "object marker", stemEffect: "Marks 저녁 as the object." },
+              { id: "t5", surface: "준비", role: "stem", baseForm: "준비하다", isSinoKorean: true, zh: "準備", meaning: "preparation", stemEffect: "Sino-Korean root 準備." },
+              { id: "t6", surface: "하", role: "stem", baseForm: "하다", isSinoKorean: false, zh: null, meaning: "to do", stemEffect: "Uncontracted stem before consonant-initial -고." },
+              { id: "t7", surface: "고", role: "pattern", baseForm: "-고 있다", isSinoKorean: false, zh: null, meaning: "progressive connector", stemEffect: "Links 하 to auxiliary 있다." },
+              { id: "t8", surface: "있", role: "stem", baseForm: "있다", isSinoKorean: false, zh: null, meaning: "to be (in progress)", stemEffect: "Auxiliary verb expressing ongoing state." },
+              { id: "t9", surface: "어요", role: "ending", baseForm: "-아요/어요", isSinoKorean: false, zh: null, meaning: "polite ending", stemEffect: "Closes declarative sentence." }
+            ]
+          },
+          {
+            id: "s4",
+            slotMix: ["who", "when", "what"],
+            omittedSlots: ["where", "how"],
+            hangul: "우리는 주말에 여행을 준비했어요.",
+            translation: "We prepared for the trip over the weekend.",
+            tokens: [
+              { id: "t1", surface: "우리", role: "pronoun", baseForm: "우리", isSinoKorean: false, zh: null, meaning: "we / us", stemEffect: "First-person plural pronoun." },
+              { id: "t2", surface: "는", role: "particle", baseForm: "은/는", isSinoKorean: false, zh: null, meaning: "topic marker", stemEffect: "Attaches after vowel-final 우리." },
+              { id: "t3", surface: "주말", role: "stem", baseForm: "주말", isSinoKorean: true, zh: "週末", meaning: "weekend", stemEffect: "Sino-Korean compound 週末." },
+              { id: "t4", surface: "에", role: "particle", baseForm: "에", isSinoKorean: false, zh: null, meaning: "time marker", stemEffect: "Marks when the preparation happened." },
+              { id: "t5", surface: "여행", role: "stem", baseForm: "여행", isSinoKorean: true, zh: "旅行", meaning: "trip / travel", stemEffect: "Sino-Korean compound 旅行 taking -을." },
+              { id: "t6", surface: "을", role: "particle", baseForm: "을/를", isSinoKorean: false, zh: null, meaning: "object marker", stemEffect: "Marks 여행 as direct object." },
+              { id: "t7", surface: "준비", role: "stem", baseForm: "준비하다", isSinoKorean: true, zh: "準備", meaning: "preparation", stemEffect: "Sino-Korean root 準備." },
+              { id: "t8", surface: "했", role: "conjugation", baseForm: "하다 + -았/었-", isSinoKorean: false, zh: null, meaning: "did (past tense)", stemEffect: "하다 + -았- contracts into 했-." },
+              { id: "t9", surface: "어요", role: "ending", baseForm: "-아요/어요", isSinoKorean: false, zh: null, meaning: "polite ending", stemEffect: "Closes past statement politely." }
+            ]
+          },
+          {
+            id: "s5",
+            slotMix: ["what", "how"],
+            omittedSlots: ["who", "when", "where"],
+            hangul: "짐을 간단히 준비해 보세요.",
+            translation: "Try packing your luggage simply.",
+            tokens: [
+              { id: "t1", surface: "짐", role: "stem", baseForm: "짐", isSinoKorean: false, zh: null, meaning: "luggage / belongings", stemEffect: "Consonant-final noun taking -을." },
+              { id: "t2", surface: "을", role: "particle", baseForm: "을/를", isSinoKorean: false, zh: null, meaning: "object marker", stemEffect: "Marks 짐 as direct object." },
+              { id: "t3", surface: "간단히", role: "adverb", baseForm: "간단하다", isSinoKorean: true, zh: "簡單", meaning: "simply / lightly", stemEffect: "From Sino-Korean 簡單 + adverbial suffix -히." },
+              { id: "t4", surface: "준비", role: "stem", baseForm: "준비하다", isSinoKorean: true, zh: "準備", meaning: "preparation", stemEffect: "Sino-Korean root 準備." },
+              { id: "t5", surface: "해", role: "stem", baseForm: "하다", isSinoKorean: false, zh: null, meaning: "to do", stemEffect: "하다 + -아/어 contracts to 해 before auxiliary 보다." },
+              { id: "t6", surface: "보", role: "pattern", baseForm: "-아/어 보다", isSinoKorean: false, zh: null, meaning: "try doing", stemEffect: "Auxiliary verb stem expressing trial or suggestion." },
+              { id: "t7", surface: "세요", role: "ending", baseForm: "-(으)세요", isSinoKorean: false, zh: null, meaning: "polite request ending", stemEffect: "Softens imperative into a polite suggestion." }
+            ]
+          }
+        ]
+      },
+      "-아/어서": {
+        target: {
+          input: "-아/어서",
+          type: "pattern",
+          dictionaryForm: "-아/어서",
+          isSinoKorean: false,
+          zh: null,
+          stemNotes: "Connects two clauses for cause/reason or tight sequence. Uses -아서 after ㅏ/ㅗ stems (좋아서), -어서 after other stems (먹어서), and -해서 with 하다 (피곤해서). Cannot combine with past tense markers inside the first clause."
+        },
+        sentences: [
+          {
+            id: "s1",
+            slotMix: ["what"],
+            omittedSlots: ["who", "when", "where", "how"],
+            hangul: "비가 와서 우산을 썼어요.",
+            translation: "Because it rained, I used an umbrella.",
+            tokens: [
+              { id: "t1", surface: "비", role: "stem", baseForm: "비", isSinoKorean: false, zh: null, meaning: "rain", stemEffect: "Subject noun taking -가." },
+              { id: "t2", surface: "가", role: "particle", baseForm: "이/가", isSinoKorean: false, zh: null, meaning: "subject marker", stemEffect: "Marks 비 as subject." },
+              { id: "t3", surface: "와", role: "stem", baseForm: "오다", isSinoKorean: false, zh: null, meaning: "to come / rain (비 오다)", stemEffect: "Vowel contraction: 오- + -아 merges into 와-." },
+              { id: "t4", surface: "서", role: "pattern", baseForm: "-아/어서", isSinoKorean: false, zh: null, meaning: "because / so", stemEffect: "Links rain as the direct reason for using an umbrella." },
+              { id: "t5", surface: "우산", role: "stem", baseForm: "우산", isSinoKorean: true, zh: "雨傘", meaning: "umbrella", stemEffect: "Sino-Korean compound 雨傘." },
+              { id: "t6", surface: "을", role: "particle", baseForm: "을/를", isSinoKorean: false, zh: null, meaning: "object marker", stemEffect: "Marks 우산 as direct object." },
+              { id: "t7", surface: "썼", role: "conjugation", baseForm: "쓰다 + -았/었-", isSinoKorean: false, zh: null, meaning: "used (past)", stemEffect: "ㅡ-drop: 쓰- drops ㅡ before -었- to form 썼-." },
+              { id: "t8", surface: "어요", role: "ending", baseForm: "-아요/어요", isSinoKorean: false, zh: null, meaning: "polite ending", stemEffect: "Closes past statement politely." }
+            ]
+          },
+          {
+            id: "s2",
+            slotMix: ["who", "where", "what"],
+            omittedSlots: ["when", "how"],
+            hangul: "친구가 도서관에 가서 책을 빌렸어요.",
+            translation: "My friend went to the library and borrowed a book.",
+            tokens: [
+              { id: "t1", surface: "친구", role: "stem", baseForm: "친구", isSinoKorean: false, zh: null, meaning: "friend", stemEffect: "Subject noun with -가." },
+              { id: "t2", surface: "가", role: "particle", baseForm: "이/가", isSinoKorean: false, zh: null, meaning: "subject marker", stemEffect: "Marks 친구 as subject." },
+              { id: "t3", surface: "도서관", role: "stem", baseForm: "도서관", isSinoKorean: true, zh: "圖書館", meaning: "library", stemEffect: "Sino-Korean compound 圖書館." },
+              { id: "t4", surface: "에", role: "particle", baseForm: "에", isSinoKorean: false, zh: null, meaning: "destination marker", stemEffect: "Marks destination of movement verb 가다." },
+              { id: "t5", surface: "가", role: "stem", baseForm: "가다", isSinoKorean: false, zh: null, meaning: "to go", stemEffect: "Vowel merger: 가- + -아 merges into 가." },
+              { id: "t6", surface: "서", role: "pattern", baseForm: "-아/어서", isSinoKorean: false, zh: null, meaning: "and then (sequence)", stemEffect: "Expresses sequential action at the destination." },
+              { id: "t7", surface: "책", role: "stem", baseForm: "책", isSinoKorean: true, zh: "冊", meaning: "book", stemEffect: "Sino-Korean root 冊 taking -을." },
+              { id: "t8", surface: "을", role: "particle", baseForm: "을/를", isSinoKorean: false, zh: null, meaning: "object marker", stemEffect: "Marks 책 as direct object." },
+              { id: "t9", surface: "빌렸", role: "conjugation", baseForm: "빌리다 + -았/었-", isSinoKorean: false, zh: null, meaning: "borrowed (past)", stemEffect: "Vowel contraction: 리 + -었- merges into 렸-." },
+              { id: "t10", surface: "어요", role: "ending", baseForm: "-아요/어요", isSinoKorean: false, zh: null, meaning: "polite ending", stemEffect: "Closes sentence politely." }
+            ]
+          },
+          {
+            id: "s3",
+            slotMix: ["how"],
+            omittedSlots: ["who", "what", "when", "where"],
+            hangul: "너무 피곤해서 일찍 잤어요.",
+            translation: "I went to sleep early because I was so tired.",
+            tokens: [
+              { id: "t1", surface: "너무", role: "adverb", baseForm: "너무", isSinoKorean: false, zh: null, meaning: "so / very", stemEffect: "Degree adverb intensifying 피곤하다." },
+              { id: "t2", surface: "피곤", role: "stem", baseForm: "피곤하다", isSinoKorean: true, zh: "疲困", meaning: "tired / fatigued", stemEffect: "Sino-Korean root 疲困." },
+              { id: "t3", surface: "해", role: "stem", baseForm: "하다", isSinoKorean: false, zh: null, meaning: "to be", stemEffect: "하다 + -아/어 contracts to 해." },
+              { id: "t4", surface: "서", role: "pattern", baseForm: "-아/어서", isSinoKorean: false, zh: null, meaning: "because", stemEffect: "Introduces fatigue as the cause for sleeping early." },
+              { id: "t5", surface: "일찍", role: "adverb", baseForm: "일찍", isSinoKorean: false, zh: null, meaning: "early", stemEffect: "Time adverb modifying 잤어요." },
+              { id: "t6", surface: "잤", role: "conjugation", baseForm: "자다 + -았/었-", isSinoKorean: false, zh: null, meaning: "slept (past)", stemEffect: "Vowel contraction: 자- + -았- merges into 잤-." },
+              { id: "t7", surface: "어요", role: "ending", baseForm: "-아요/어요", isSinoKorean: false, zh: null, meaning: "polite ending", stemEffect: "Closes sentence politely." }
+            ]
+          },
+          {
+            id: "s4",
+            slotMix: ["when", "what"],
+            omittedSlots: ["who", "where", "how"],
+            hangul: "오늘 날씨가 좋아서 산책해요.",
+            translation: "Because the weather is nice today, I take a walk.",
+            tokens: [
+              { id: "t1", surface: "오늘", role: "stem", baseForm: "오늘", isSinoKorean: false, zh: null, meaning: "today", stemEffect: "Time noun used adverbially." },
+              { id: "t2", surface: "날씨", role: "stem", baseForm: "날씨", isSinoKorean: false, zh: null, meaning: "weather", stemEffect: "Subject noun with -가." },
+              { id: "t3", surface: "가", role: "particle", baseForm: "이/가", isSinoKorean: false, zh: null, meaning: "subject marker", stemEffect: "Marks 날씨 as subject." },
+              { id: "t4", surface: "좋", role: "stem", baseForm: "좋다", isSinoKorean: false, zh: null, meaning: "to be good / nice", stemEffect: "Bright vowel ㅗ selects -아서." },
+              { id: "t5", surface: "아서", role: "pattern", baseForm: "-아/어서", isSinoKorean: false, zh: null, meaning: "because", stemEffect: "Connects nice weather to taking a walk." },
+              { id: "t6", surface: "산책", role: "stem", baseForm: "산책하다", isSinoKorean: true, zh: "散策", meaning: "stroll / walk", stemEffect: "Sino-Korean compound 散策." },
+              { id: "t7", surface: "해요", role: "ending", baseForm: "하다 + -아요/어요", isSinoKorean: false, zh: null, meaning: "polite present ending", stemEffect: "하다 + -아요 contracts to 해요." }
+            ]
+          },
+          {
+            id: "s5",
+            slotMix: ["who", "what"],
+            omittedSlots: ["when", "where", "how"],
+            hangul: "동생이 약을 먹어서 나았어요.",
+            translation: "My younger sibling took medicine and got better.",
+            tokens: [
+              { id: "t1", surface: "동생", role: "stem", baseForm: "동생", isSinoKorean: true, zh: "同生", meaning: "younger sibling", stemEffect: "Sino-Korean noun 同生." },
+              { id: "t2", surface: "이", role: "particle", baseForm: "이/가", isSinoKorean: false, zh: null, meaning: "subject marker", stemEffect: "Attaches after consonant-final 동생." },
+              { id: "t3", surface: "약", role: "stem", baseForm: "약", isSinoKorean: true, zh: "藥", meaning: "medicine", stemEffect: "Sino-Korean noun 藥 taking -을." },
+              { id: "t4", surface: "을", role: "particle", baseForm: "을/를", isSinoKorean: false, zh: null, meaning: "object marker", stemEffect: "Marks 약 as direct object." },
+              { id: "t5", surface: "먹", role: "stem", baseForm: "먹다", isSinoKorean: false, zh: null, meaning: "to eat / take (medicine)", stemEffect: "Dark vowel ㅓ selects -어서." },
+              { id: "t6", surface: "어서", role: "pattern", baseForm: "-아/어서", isSinoKorean: false, zh: null, meaning: "and then / because", stemEffect: "Links taking medicine to recovering." },
+              { id: "t7", surface: "나았", role: "conjugation", baseForm: "낫다 + -았/었-", isSinoKorean: false, zh: null, meaning: "recovered (past)", stemEffect: "ㅅ-irregular: 낫- drops ㅅ before vowel -았- -> 나았-." },
+              { id: "t8", surface: "어요", role: "ending", baseForm: "-아요/어요", isSinoKorean: false, zh: null, meaning: "polite ending", stemEffect: "Closes past statement politely." }
+            ]
+          }
+        ]
+      }
+    };
+
+    const STUDY_SCHEMA = {
+      type: "OBJECT",
+      properties: {
+        target: {
+          type: "OBJECT",
+          properties: {
+            input: { type: "STRING" },
+            type: { type: "STRING" },
+            dictionaryForm: { type: "STRING" },
+            isSinoKorean: { type: "BOOLEAN" },
+            zh: { type: "STRING", nullable: true },
+            stemNotes: { type: "STRING" }
+          },
+          required: ["input", "type", "dictionaryForm", "isSinoKorean", "zh", "stemNotes"]
+        },
+        sentences: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              id: { type: "STRING" },
+              slotMix: { type: "ARRAY", items: { type: "STRING" } },
+              omittedSlots: { type: "ARRAY", items: { type: "STRING" } },
+              hangul: { type: "STRING" },
+              translation: { type: "STRING" },
+              tokens: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    id: { type: "STRING" },
+                    surface: { type: "STRING" },
+                    role: { type: "STRING" },
+                    baseForm: { type: "STRING" },
+                    isSinoKorean: { type: "BOOLEAN" },
+                    zh: { type: "STRING", nullable: true },
+                    meaning: { type: "STRING" },
+                    stemEffect: { type: "STRING" }
+                  },
+                  required: ["id", "surface", "role", "baseForm", "isSinoKorean", "zh", "meaning", "stemEffect"]
+                }
+              }
+            },
+            required: ["id", "slotMix", "omittedSlots", "hangul", "translation", "tokens"]
+          }
+        }
+      },
+      required: ["target", "sentences"]
+    };
+
+    const SYSTEM_INSTRUCTION = `You are a Korean linguistics assistant for a native Mandarin speaker.
+For any Korean word, particle, grammar pattern, or conjugation ending given:
+1. Generate 5 natural Korean example sentences using varied combinations of who, what, when, where, and how.
+2. Drop unstated arguments naturally across sentences rather than including every slot every time; record included slots in "slotMix" and omitted ones in "omittedSlots".
+3. Provide granular morpheme tokens so stems, irregular stem shifts, particles, patterns, tense markers, and endings can be inspected individually.
+4. Preserve realistic Korean word spacing in "hangul".
+5. When "isSinoKorean" is true, set "zh" to the historical/etymological Chinese word or characters the item originally derives from (not a modern translation). Set "zh" to null when false or uncertain.
+6. In "stemEffect", do NOT say "Native Korean" by default; focus on grammatical role, stem shifts, irregularities, or contractions.`;
+
+    /* State */
+    let currentData = PRESET_DATA["듣다"];
+    let selectedCoords = null; // { sIndex, tIndex }
+    let recallBlurActive = false;
+    let showingSavedOnly = false;
+
+    /* DOM References */
+    const keyToggleBtn = document.getElementById("keyToggleBtn");
+    const keyStatusDot = document.getElementById("keyStatusDot");
+    const keyDrawer = document.getElementById("keyDrawer");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const clearKeyBtn = document.getElementById("clearKeyBtn");
+    const clearCacheBtn = document.getElementById("clearCacheBtn");
+    const cacheCountBadge = document.getElementById("cacheCountBadge");
+    const keyStatusText = document.getElementById("keyStatusText");
+
+    const recallToggleBtn = document.getElementById("recallToggleBtn");
+    const recallDot = document.getElementById("recallDot");
+
+    const searchForm = document.getElementById("searchForm");
+    const targetInput = document.getElementById("targetInput");
+    const generateBtn = document.getElementById("generateBtn");
+    const forceRefreshBtn = document.getElementById("forceRefreshBtn");
+    const sourceModeLabel = document.getElementById("sourceModeLabel");
+    const statusBanner = document.getElementById("statusBanner");
+
+    const savedFilterBtn = document.getElementById("savedFilterBtn");
+    const savedCountEl = document.getElementById("savedCount");
+
+    const targetSummary = document.getElementById("targetSummary");
+    const sentencesFeed = document.getElementById("sentencesFeed");
+
+    const inspectorShell = document.getElementById("inspectorShell");
+    const inspectorEmptyState = document.getElementById("inspectorEmptyState");
+    const inspectorContent = document.getElementById("inspectorContent");
+    const inspSurface = document.getElementById("inspSurface");
+    const inspRole = document.getElementById("inspRole");
+    const inspZh = document.getElementById("inspZh");
+    const inspBaseRow = document.getElementById("inspBaseRow");
+    const inspBase = document.getElementById("inspBase");
+    const inspMeaning = document.getElementById("inspMeaning");
+    const inspEffect = document.getElementById("inspEffect");
+    const prevTokenBtn = document.getElementById("prevTokenBtn");
+    const nextTokenBtn = document.getElementById("nextTokenBtn");
+    const inspCloseBtn = document.getElementById("inspCloseBtn");
+
+    const hoverTooltip = document.getElementById("hoverTooltip");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getApiKey() {
+      return (localStorage.getItem(STORAGE_KEY_API) || "").trim();
+    }
+
+    function getSavedSentences() {
+      try {
+        return JSON.parse(localStorage.getItem(SAVED_SENTENCES_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function setSavedSentences(list) {
+      localStorage.setItem(SAVED_SENTENCES_KEY, JSON.stringify(list));
+      syncSavedUI();
+    }
+
+    function syncSavedUI() {
+      const list = getSavedSentences();
+      savedCountEl.textContent = String(list.length);
+      if (list.length > 0 || showingSavedOnly) {
+        savedFilterBtn.classList.remove("hidden");
+      } else {
+        savedFilterBtn.classList.add("hidden");
+      }
+      savedFilterBtn.classList.toggle("active", showingSavedOnly);
+    }
+
+    function countCachedSets() {
+      let count = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(CACHE_PREFIX)) count++;
+      }
+      cacheCountBadge.textContent = `${count} cached set${count === 1 ? "" : "s"}`;
+    }
+
+    function syncApiKeyUI() {
+      const key = getApiKey();
+      apiKeyInput.value = key;
+      if (key) {
+        keyStatusDot.style.backgroundColor = "#5DB872";
+        keyStatusText.textContent = "API key saved locally. Enter any Korean word or grammar pattern to generate live sentences.";
+      } else {
+        keyStatusDot.style.backgroundColor = "#8E8B82";
+        keyStatusText.textContent = "Presets work offline without a key. Add your Gemini API key above for live generation.";
+      }
+      countCachedSets();
+    }
+
+    function setBanner(type, message) {
+      if (!type || !message) {
+        statusBanner.classList.add("hidden");
+        statusBanner.textContent = "";
+        return;
+      }
+      statusBanner.classList.remove("hidden");
+      if (type === "error") {
+        statusBanner.className = "mb-6 px-4 py-3 rounded-[8px] text-sm border bg-[#FDF3F2] border-[#E8B4B0] text-[#9E2A2B]";
+      } else {
+        statusBanner.className = "mb-6 px-4 py-3 rounded-[8px] text-sm border bg-[#F5F0E8] border-[#E5E2D9] text-[#3D3D3A]";
+      }
+      statusBanner.textContent = message;
+    }
+
+    function syncPresetActive(query) {
+      document.querySelectorAll(".preset-chip, .category-tab[data-preset]").forEach((tab) => {
+        tab.classList.toggle("active", !showingSavedOnly && tab.dataset.preset === query);
+      });
+    }
+
+    function renderTargetSummary(data) {
+      if (showingSavedOnly) {
+        targetSummary.innerHTML = `
+          <div class="flex items-baseline flex-wrap gap-3 mb-2">
+            <h1 class="font-editorial text-[34px] sm:text-[42px] leading-[1.1] text-[#141413] m-0">
+              Saved Sentences
+            </h1>
+            <span class="font-code text-xs uppercase tracking-[1.2px] px-2.5 py-1 rounded-full bg-[#F0EEE6] text-[#5E5D59] border border-[#E5E2D9]">
+              Review Collection
+            </span>
+          </div>
+          <p class="text-[15px] text-[#3D3D3A] m-0 leading-relaxed max-w-[68ch]">
+            Bookmarked sentences across your study sessions. Tap any morpheme to inspect its stem or grammar function.
+          </p>
+        `;
+        return;
+      }
+
+      const t = data.target || {};
+      const zhBadge = t.isSinoKorean && t.zh
+        ? `<span class="font-hangul text-xs font-medium px-3 py-1 rounded-full bg-[#D97757] text-white">源 ${escapeHtml(t.zh)}</span>`
+        : "";
+
+      targetSummary.innerHTML = `
+        <div class="flex items-baseline flex-wrap gap-3 mb-2.5">
+          <h1 class="font-editorial font-hangul text-[36px] sm:text-[44px] leading-[1.08] text-[#141413] m-0">
+            ${escapeHtml(t.dictionaryForm || t.input || "")}
+          </h1>
+          ${t.type ? `<span class="font-code text-[11px] uppercase tracking-[1.4px] px-2.5 py-1 rounded-full bg-[#F0EEE6] text-[#5E5D59] border border-[#E5E2D9]">${escapeHtml(t.type)}</span>` : ""}
+          ${zhBadge}
+        </div>
+        <p class="text-[15px] text-[#3D3D3A] m-0 leading-[1.6] max-w-[68ch]">
+          ${escapeHtml(t.stemNotes || "")}
+        </p>
+      `;
+    }
+
+    function buildSentenceTokensHtml(sentence, sIndex) {
+      const hangul = sentence.hangul || "";
+      const tokens = Array.isArray(sentence.tokens) ? sentence.tokens : [];
+      if (!tokens.length) {
+        return escapeHtml(hangul);
+      }
+
+      let cursor = 0;
+      let html = "";
+
+      tokens.forEach((tok, tIndex) => {
+        const surface = tok.surface || "";
+        const foundAt = surface ? hangul.indexOf(surface, cursor) : -1;
+
+        if (foundAt > cursor) {
+          const gap = hangul.slice(cursor, foundAt);
+          for (const ch of gap) {
+            html += /\s/.test(ch) ? `<span class="space-gap" aria-hidden="true"></span>` : escapeHtml(ch);
+          }
+          cursor = foundAt;
+        }
+
+        const roleClass = tok.role === "stem" ? "role-stem" : "role-other";
+        const isSelected =
+          selectedCoords &&
+          selectedCoords.sIndex === sIndex &&
+          selectedCoords.tIndex === tIndex
+            ? " selected"
+            : "";
+
+        html += `<span class="morpheme-token ${roleClass}${isSelected}" role="button" tabindex="0" data-s="${sIndex}" data-t="${tIndex}">${escapeHtml(surface)}</span>`;
+
+        if (foundAt >= 0) {
+          cursor = foundAt + surface.length;
+        }
+      });
+
+      if (cursor < hangul.length) {
+        const tail = hangul.slice(cursor);
+        for (const ch of tail) {
+          html += /\s/.test(ch) ? `<span class="space-gap" aria-hidden="true"></span>` : escapeHtml(ch);
+        }
+      }
+
+      return html;
+    }
+
+    function getActiveSentenceList() {
+      if (showingSavedOnly) {
+        return getSavedSentences();
+      }
+      return Array.isArray(currentData.sentences) ? currentData.sentences : [];
+    }
+
+    function renderSentences() {
+      const sentences = getActiveSentenceList();
+      const savedList = getSavedSentences();
+      const savedHangulSet = new Set(savedList.map((item) => item.hangul));
+
+      if (!sentences.length) {
+        sentencesFeed.innerHTML = `
+          <div class="sentence-card text-center py-10">
+            <p class="font-editorial text-xl text-[#141413] mb-1">No sentences to display</p>
+            <p class="text-sm text-[#5E5D59] m-0">Select a preset tab or generate sentences for a Korean target above.</p>
+          </div>
+        `;
+        return;
+      }
+
+      sentencesFeed.innerHTML = sentences
+        .map((s, sIndex) => {
+          const isSaved = savedHangulSet.has(s.hangul);
+          const hasActiveToken = selectedCoords && selectedCoords.sIndex === sIndex;
+          const slotPills = Array.isArray(s.slotMix)
+            ? s.slotMix
+                .map(
+                  (slot) =>
+                    `<span class="font-code text-[10px] uppercase tracking-[0.8px] px-2 py-0.5 rounded-full bg-[#FAF9F5] text-[#5E5D59] border border-[#E5E2D9]">${escapeHtml(slot)}</span>`
+                )
+                .join("")
+            : "";
+
+          const omittedText =
+            Array.isArray(s.omittedSlots) && s.omittedSlots.length
+              ? `<span class="font-code text-[10px] text-[#8E8B82] ml-1">dropped: ${escapeHtml(s.omittedSlots.join(", "))}</span>`
+              : "";
+
+          return `
+            <article class="sentence-card ${hasActiveToken ? "has-active-token" : ""}">
+              <!-- Top Metadata Strip -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="font-code text-[11px] font-medium text-[#8E8B82] mr-1">
+                    ${sIndex + 1}/${sentences.length}
+                  </span>
+                  ${slotPills}
+                  ${omittedText}
+                </div>
+
+                <button
+                  type="button"
+                  class="bookmark-btn p-1.5 rounded-[6px] text-[#5E5D59] hover:text-[#D97757] transition-colors"
+                  data-s="${sIndex}"
+                  title="${isSaved ? "Remove bookmark" : "Bookmark sentence"}"
+                  aria-label="${isSaved ? "Remove bookmark" : "Bookmark sentence"}"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isSaved ? "#D97757" : "none"}" stroke="${isSaved ? "#D97757" : "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Seamless Interactive Korean Sentence -->
+              <div class="hangul-line mb-3">
+                ${buildSentenceTokensHtml(s, sIndex)}
+              </div>
+
+              <!-- English Translation (with optional Active Recall blur) -->
+              <div class="pt-2.5 border-t border-[#E5E2D9] flex items-center justify-between gap-3">
+                <p class="translation-text text-[14.5px] text-[#5E5D59] m-0 leading-snug transition-all cursor-pointer ${recallBlurActive ? "translation-blur" : ""}" title="Click to toggle reveal">
+                  ${escapeHtml(s.translation || "")}
+                </p>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAll(data) {
+      currentData = data;
+      renderTargetSummary(data);
+      renderSentences();
+    }
+
+    function getTokenByCoords(sIndex, tIndex) {
+      const list = getActiveSentenceList();
+      const s = list?.[Number(sIndex)];
+      return s?.tokens?.[Number(tIndex)] || null;
+    }
+
+    function syncInspectorNavButtons() {
+      if (!selectedCoords) {
+        prevTokenBtn.disabled = true;
+        nextTokenBtn.disabled = true;
+        return;
+      }
+      const list = getActiveSentenceList();
+      const tokens = list?.[selectedCoords.sIndex]?.tokens || [];
+      prevTokenBtn.disabled = selectedCoords.tIndex <= 0;
+      nextTokenBtn.disabled = selectedCoords.tIndex >= tokens.length - 1;
+    }
+
+    function openInspector(sIndex, tIndex) {
+      const token = getTokenByCoords(sIndex, tIndex);
+      if (!token) return;
+
+      selectedCoords = { sIndex: Number(sIndex), tIndex: Number(tIndex) };
+
+      // Highlight selected token & active sentence card without rebuilding DOM unnecessarily
+      document.querySelectorAll(".morpheme-token").forEach((el) => {
+        const match =
+          Number(el.dataset.s) === selectedCoords.sIndex &&
+          Number(el.dataset.t) === selectedCoords.tIndex;
+        el.classList.toggle("selected", match);
+      });
+
+      document.querySelectorAll(".sentence-card").forEach((card, idx) => {
+        card.classList.toggle("has-active-token", idx === selectedCoords.sIndex);
+      });
+
+      // Populate Dark Navy Inspector
+      inspectorEmptyState.classList.add("hidden");
+      inspectorContent.classList.remove("hidden");
+      inspectorShell.classList.add("open");
+
+      inspSurface.textContent = token.surface || "";
+      inspRole.textContent = token.role || "morpheme";
+
+      if (token.isSinoKorean && token.zh) {
+        inspZh.textContent = `源 ${token.zh}`;
+        inspZh.classList.remove("hidden");
+      } else {
+        inspZh.classList.add("hidden");
+      }
+
+      if (token.baseForm && token.baseForm !== token.surface) {
+        inspBase.textContent = `← ${token.baseForm}`;
+        inspBaseRow.classList.remove("hidden");
+      } else {
+        inspBaseRow.classList.add("hidden");
+      }
+
+      inspMeaning.textContent = token.meaning || "";
+      inspEffect.textContent = token.stemEffect || "";
+
+      syncInspectorNavButtons();
+    }
+
+    function closeInspector() {
+      inspectorShell.classList.remove("open");
+      selectedCoords = null;
+      document.querySelectorAll(".morpheme-token.selected").forEach((el) => el.classList.remove("selected"));
+      document.querySelectorAll(".sentence-card.has-active-token").forEach((card) => card.classList.remove("has-active-token"));
+      inspectorContent.classList.add("hidden");
+      inspectorEmptyState.classList.remove("hidden");
+      syncInspectorNavButtons();
+    }
+
+    function showHoverTooltip(token, clientX, clientY) {
+      if (!token) return;
+      const zhHtml = token.isSinoKorean && token.zh
+        ? `<span class="font-hangul text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#D97757] text-white">源 ${escapeHtml(token.zh)}</span>`
+        : "";
+      const baseHtml = token.baseForm && token.baseForm !== token.surface
+        ? `<span class="font-hangul text-xs text-[#E8A55A]">← ${escapeHtml(token.baseForm)}</span>`
+        : "";
+
+      hoverTooltip.innerHTML = `
+        <div class="flex items-baseline flex-wrap gap-2 mb-1.5">
+          <span class="font-hangul text-lg font-medium text-[#FAF9F5]">${escapeHtml(token.surface)}</span>
+          <span class="font-code text-[10px] uppercase tracking-[0.8px] px-2 py-0.5 rounded-full bg-[#262624] text-[#FAF9F5]">${escapeHtml(token.role || "")}</span>
+          ${zhHtml}
+          ${baseHtml}
+        </div>
+        <div class="text-[13px] text-[#FAF9F5] mb-1">${escapeHtml(token.meaning || "")}</div>
+        <div class="text-[12px] text-[#A09D96] leading-snug">${escapeHtml(token.stemEffect || "")}</div>
+      `;
+      hoverTooltip.classList.add("visible");
+
+      const pad = 14;
+      const x = Math.min(window.innerWidth - 305, Math.max(12, clientX + pad));
+      const y = Math.min(window.innerHeight - 135, Math.max(12, clientY + pad));
+      hoverTooltip.style.left = `${x}px`;
+      hoverTooltip.style.top = `${y}px`;
+    }
+
+    function hideHoverTooltip() {
+      hoverTooltip.classList.remove("visible");
+    }
+
+    async function fetchLiveStudySet(query, { bypassCache = false } = {}) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        throw new Error("Add your Gemini API key via the 'API Key' button in the top bar to generate sentences for custom words.");
+      }
+
+      const cacheKey = `${CACHE_PREFIX}${query}`;
+      if (!bypassCache) {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          sourceModeLabel.textContent = "Cached generation";
+          return JSON.parse(cached);
+        }
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+          contents: [{ role: "user", parts: [{ text: `Generate a 5-sentence Korean study set for: ${query}` }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: STUDY_SCHEMA,
+            temperature: 0.7
+          }
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Gemini API request failed (${res.status}): ${errText}`);
+      }
+
+      const payload = await res.json();
+      const jsonText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!jsonText) {
+        throw new Error("Model returned an empty response.");
+      }
+
+      const parsed = JSON.parse(jsonText);
+      if (!Array.isArray(parsed.sentences) || parsed.sentences.length === 0) {
+        throw new Error("Response did not include valid sentences.");
+      }
+
+      localStorage.setItem(cacheKey, JSON.stringify(parsed));
+      countCachedSets();
+      sourceModeLabel.textContent = "Live Gemini generation";
+      return parsed;
+    }
+
+    async function handleTargetLoad(rawQuery, { bypassCache = false } = {}) {
+      const query = (rawQuery || "").trim();
+      if (!query) return;
+
+      showingSavedOnly = false;
+      syncSavedUI();
+      targetInput.value = query;
+      syncPresetActive(query);
+      closeInspector();
+
+      if (!bypassCache && PRESET_DATA[query]) {
+        setBanner(null, "");
+        sourceModeLabel.textContent = "Built-in preset";
+        renderAll(PRESET_DATA[query]);
+        return;
+      }
+
+      generateBtn.disabled = true;
+      setBanner("info", `Generating 5 contextual sentences and morpheme breakdowns for "${query}"...`);
+      try {
+        const result = await fetchLiveStudySet(query, { bypassCache });
+        setBanner(null, "");
+        renderAll(result);
+      } catch (err) {
+        setBanner("error", err.message || "Could not generate study set.");
+      } finally {
+        generateBtn.disabled = false;
+      }
+    }
+
+    /* Event Listeners */
+    keyToggleBtn.addEventListener("click", () => {
+      keyDrawer.classList.toggle("hidden");
+    });
+
+    saveKeyBtn.addEventListener("click", () => {
+      const val = apiKeyInput.value.trim();
+      if (val) {
+        localStorage.setItem(STORAGE_KEY_API, val);
+        setBanner(null, "");
+      } else {
+        localStorage.removeItem(STORAGE_KEY_API);
+      }
+      syncApiKeyUI();
+    });
+
+    clearKeyBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY_API);
+      apiKeyInput.value = "";
+      syncApiKeyUI();
+    });
+
+    clearCacheBtn.addEventListener("click", () => {
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(CACHE_PREFIX)) keysToRemove.push(k);
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+      countCachedSets();
+      setBanner("info", "Cleared cached live study sets.");
+    });
+
+    recallToggleBtn.addEventListener("click", () => {
+      recallBlurActive = !recallBlurActive;
+      recallDot.style.backgroundColor = recallBlurActive ? "#D97757" : "#8E8B82";
+      document.querySelectorAll(".translation-text").forEach((el) => {
+        el.classList.toggle("translation-blur", recallBlurActive);
+      });
+    });
+
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleTargetLoad(targetInput.value, { bypassCache: false });
+    });
+
+    forceRefreshBtn.addEventListener("click", () => {
+      handleTargetLoad(targetInput.value, { bypassCache: true });
+    });
+
+    document.querySelectorAll(".category-tab[data-preset]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        handleTargetLoad(tab.dataset.preset, { bypassCache: false });
+      });
+    });
+
+    savedFilterBtn.addEventListener("click", () => {
+      showingSavedOnly = !showingSavedOnly;
+      closeInspector();
+      syncSavedUI();
+      syncPresetActive(targetInput.value.trim());
+      renderAll(currentData);
+    });
+
+    sentencesFeed.addEventListener("mouseover", (e) => {
+      const el = e.target.closest(".morpheme-token");
+      if (!el) return;
+      const tok = getTokenByCoords(el.dataset.s, el.dataset.t);
+      showHoverTooltip(tok, e.clientX, e.clientY);
+    });
+
+    sentencesFeed.addEventListener("mousemove", (e) => {
+      if (!hoverTooltip.classList.contains("visible")) return;
+      const el = e.target.closest(".morpheme-token");
+      if (!el) {
+        hideHoverTooltip();
+        return;
+      }
+      const tok = getTokenByCoords(el.dataset.s, el.dataset.t);
+      showHoverTooltip(tok, e.clientX, e.clientY);
+    });
+
+    sentencesFeed.addEventListener("mouseleave", hideHoverTooltip);
+
+    sentencesFeed.addEventListener("click", (e) => {
+      // Bookmark toggle
+      const bookmarkBtn = e.target.closest(".bookmark-btn");
+      if (bookmarkBtn) {
+        const sIdx = Number(bookmarkBtn.dataset.s);
+        const list = getActiveSentenceList();
+        const sentence = list[sIdx];
+        if (!sentence) return;
+
+        const saved = getSavedSentences();
+        const existingIdx = saved.findIndex((item) => item.hangul === sentence.hangul);
+        if (existingIdx >= 0) {
+          saved.splice(existingIdx, 1);
+        } else {
+          saved.unshift(sentence);
+        }
+        setSavedSentences(saved);
+        renderSentences();
+        return;
+      }
+
+      // Translation individual reveal toggle when Active Recall is on
+      const transEl = e.target.closest(".translation-text");
+      if (transEl && recallBlurActive) {
+        transEl.classList.toggle("translation-blur");
+        return;
+      }
+
+      // Morpheme inspection
+      const tokEl = e.target.closest(".morpheme-token");
+      if (!tokEl) return;
+      hideHoverTooltip();
+      openInspector(tokEl.dataset.s, tokEl.dataset.t);
+    });
+
+    sentencesFeed.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        const tokEl = e.target.closest(".morpheme-token");
+        if (tokEl) {
+          e.preventDefault();
+          openInspector(tokEl.dataset.s, tokEl.dataset.t);
+        }
+      }
+    });
+
+    prevTokenBtn.addEventListener("click", () => {
+      if (!selectedCoords || selectedCoords.tIndex <= 0) return;
+      openInspector(selectedCoords.sIndex, selectedCoords.tIndex - 1);
+    });
+
+    nextTokenBtn.addEventListener("click", () => {
+      if (!selectedCoords) return;
+      const list = getActiveSentenceList();
+      const tokens = list?.[selectedCoords.sIndex]?.tokens || [];
+      if (selectedCoords.tIndex < tokens.length - 1) {
+        openInspector(selectedCoords.sIndex, selectedCoords.tIndex + 1);
+      }
+    });
+
+    inspCloseBtn.addEventListener("click", closeInspector);
+
+    /* Initialize */
+    syncApiKeyUI();
+    syncSavedUI();
+    renderAll(PRESET_DATA["듣다"]);
+  </script>
+</body>
+</html>
