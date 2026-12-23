@@ -11,7 +11,6 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
     :root {
-      /* Anthropic / Claude Warm Editorial Design Tokens */
       --canvas: #FAF9F5;
       --surface-soft: #F5F0E8;
       --surface-card: #F0EEE6;
@@ -26,8 +25,8 @@
 
       --primary: #D97757;
       --primary-active: #C6613F;
-      --primary-soft: rgba(217, 119, 87, 0.16);
-      --primary-soft-strong: rgba(217, 119, 87, 0.26);
+      --primary-soft: rgba(217, 119, 87, 0.14);
+      --primary-soft-strong: rgba(217, 119, 87, 0.24);
 
       --ink: #141413;
       --body: #3D3D3A;
@@ -48,9 +47,7 @@
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -77,21 +74,27 @@
       font-family: var(--font-mono);
     }
 
-    /* Sticky Top Navigation (64px height on warm cream canvas) */
     .top-nav {
       position: sticky;
       top: 0;
       z-index: 30;
-      height: 64px;
+      min-height: 64px;
       background-color: rgba(250, 249, 245, 0.94);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--hairline);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .top-nav.nav-hidden {
+      transform: translateY(-100%);
+    }
+    @media (min-width: 640px) {
+      .top-nav { height: 64px; }
     }
 
-    /* Primary Coral CTA Button */
     .btn-coral {
-      background-color: var(--primary);
+      background-color: #B85335;
       color: var(--on-primary);
       font-family: var(--font-sans);
       font-size: 14px;
@@ -108,18 +111,13 @@
       gap: 6px;
       transition: background-color 0.14s ease, opacity 0.14s ease;
     }
-
-    .btn-coral:active {
-      background-color: var(--primary-active);
-    }
-
+    .btn-coral:active { background-color: var(--primary-active); }
     .btn-coral:disabled {
       background-color: #E6DFD8;
       color: var(--muted);
       cursor: not-allowed;
     }
 
-    /* Secondary Cream Button with Hairline */
     .btn-cream {
       background-color: var(--canvas);
       color: var(--ink);
@@ -136,14 +134,14 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background-color 0.14s ease;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
     }
-
-    .btn-cream:active {
+    .btn-cream:hover { background-color: var(--surface-soft); }
+    .btn-cream.active-toggle {
       background-color: var(--surface-card);
+      border-color: rgba(217, 119, 87, 0.5);
     }
 
-    /* Secondary Button on Dark Navy Surface */
     .btn-on-dark {
       background-color: var(--surface-dark-elevated);
       color: var(--on-dark);
@@ -162,32 +160,27 @@
       gap: 6px;
       transition: background-color 0.14s ease;
     }
+    .btn-on-dark:active { background-color: #32322F; }
 
-    .btn-on-dark:active {
-      background-color: #32322F;
-    }
-
-    /* Preset Category Tabs */
     .category-tab {
       background: transparent;
       color: var(--muted);
       font-family: var(--font-kr);
       font-size: 14px;
       font-weight: 500;
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 8px;
       border: 1px solid transparent;
       cursor: pointer;
       transition: background-color 0.14s ease, color 0.14s ease;
     }
-
+    .category-tab:hover { color: var(--ink); }
     .category-tab.active {
-      background-color: var(--surface-card);
+      background-color: var(--canvas);
       color: var(--ink);
       border-color: var(--hairline);
     }
 
-    /* Mode Switcher Pills */
     .mode-switch {
       display: inline-flex;
       background-color: var(--canvas);
@@ -209,86 +202,100 @@
       cursor: pointer;
       transition: background-color 0.14s ease, color 0.14s ease;
     }
-
     .mode-btn.active {
       background-color: var(--surface-dark);
       color: var(--on-dark);
     }
 
-    /* Sentence Card (Warm Light Cream #F0EEE6) */
     .sentence-card {
       background-color: var(--surface-card);
       border: 1px solid var(--hairline);
       border-radius: 12px;
-      padding: 22px 24px;
-      transition: border-color 0.16s ease;
+      padding: 16px 18px;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
     }
-
+    @media (min-width: 640px) {
+      .sentence-card { padding: 20px 24px; }
+    }
     .sentence-card.has-active-token {
       border-color: rgba(217, 119, 87, 0.55);
+      background-color: #EFECE3;
     }
 
-    /* Seamless Hangul Morpheme Tokens:
-       - No outlines or borders around individual chips
-       - Background-only hover/active fill
-       - Warm coral tint + subtle bottom indicator on active/stem tokens */
     .hangul-line {
       font-family: var(--font-kr);
-      font-size: 1.375rem;
-      line-height: 2.1;
+      font-size: 1.425rem;
+      line-height: 1.55;
       color: var(--ink);
       word-break: keep-all;
       letter-spacing: -0.01em;
     }
-
     @media (min-width: 640px) {
-      .hangul-line {
-        font-size: 1.5rem;
-      }
+      .hangul-line { font-size: 1.525rem; }
     }
 
+    /* Seamless inline morpheme tokens with subtle role & target cues */
     .morpheme-token {
       display: inline;
-      padding: 3px 2px;
-      border-radius: 6px;
+      padding: 3px 0;
+      border-radius: 4px;
       cursor: pointer;
       border: none;
       outline: none;
       background-color: transparent;
-      transition: background-color 0.13s ease, color 0.13s ease;
+      transition: background-color 0.13s ease, box-shadow 0.13s ease;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Subtle warm tint on hover/tap — background only, zero outline */
-    .morpheme-token:hover {
-      background-color: rgba(20, 20, 19, 0.07);
+    /* Subtle target anchor underline when studying a specific word/pattern */
+    .morpheme-token.is-target {
+      box-shadow: inset 0 -2px 0 rgba(217, 119, 87, 0.45);
     }
 
+    /* Role-aware hover cues without breaking reading flow */
     .morpheme-token.role-stem:hover {
       background-color: var(--primary-soft);
     }
-
-    /* Active / Selected Morpheme State */
-    .morpheme-token.selected {
-      background-color: var(--primary-soft-strong);
-      color: var(--ink);
-      box-shadow: inset 0 -2px 0 var(--primary);
+    .morpheme-token.role-particle:hover {
+      background-color: rgba(93, 184, 166, 0.16);
+      box-shadow: inset 0 -2px 0 rgba(93, 184, 166, 0.65);
+    }
+    .morpheme-token.role-grammar:hover {
+      background-color: rgba(232, 165, 90, 0.18);
+      box-shadow: inset 0 -2px 0 rgba(232, 165, 90, 0.75);
     }
 
-    /* Real-world Korean word space (eojeol boundary) */
+    /* Optional scannable role cues mode */
+    .role-cues-on .morpheme-token.role-particle {
+      box-shadow: inset 0 -1.5px 0 rgba(93, 184, 166, 0.45);
+    }
+    .role-cues-on .morpheme-token.role-grammar {
+      box-shadow: inset 0 -1.5px 0 rgba(232, 165, 90, 0.55);
+    }
+    .role-cues-on .morpheme-token.is-target {
+      background-color: rgba(217, 119, 87, 0.12);
+      box-shadow: inset 0 -2px 0 rgba(217, 119, 87, 0.75);
+    }
+
+    /* Active selected state always wins */
+    .morpheme-token.selected,
+    .role-cues-on .morpheme-token.selected {
+      background-color: var(--primary-soft-strong);
+      color: var(--ink);
+      box-shadow: inset 0 -2.5px 0 var(--primary);
+    }
+
     .space-gap {
       display: inline-block;
       width: 0.42em;
     }
 
-    /* Active Recall Translation Blur */
     .translation-blur {
       filter: blur(5px);
       user-select: none;
       opacity: 0.65;
     }
 
-    /* Dark Navy Product Surface (#191919) for Inspector & API Drawer */
     .dark-product-card {
       background-color: var(--surface-dark);
       color: var(--on-dark);
@@ -296,27 +303,23 @@
       border: 1px solid rgba(250, 249, 245, 0.08);
     }
 
-    /* Desktop Hover Tooltip (Dark Navy Chrome) */
     .hover-tooltip {
       display: none;
       position: fixed;
       z-index: 50;
-      max-width: 290px;
+      max-width: 320px;
       background-color: var(--surface-dark);
       color: var(--on-dark);
       border: 1px solid rgba(250, 249, 245, 0.14);
-      padding: 12px 14px;
-      border-radius: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(20, 20, 19, 0.22);
       pointer-events: none;
     }
-
     @media (hover: hover) and (pointer: fine) {
-      .hover-tooltip.visible {
-        display: block;
-      }
+      .hover-tooltip.visible { display: block; }
     }
 
-    /* Mobile Bottom Sheet vs Desktop Sticky Inspector */
     @media (max-width: 767px) {
       .inspector-shell {
         position: fixed;
@@ -329,18 +332,22 @@
         pointer-events: none;
         transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
       }
-
       .inspector-shell.open {
         transform: translateY(0);
         opacity: 1;
         pointer-events: auto;
       }
+      .inspector-shell .dark-product-card {
+        box-shadow: 0 12px 32px rgba(20, 20, 19, 0.28);
+      }
     }
-
     @media (min-width: 768px) {
       .inspector-shell {
-        position: sticky;
-        top: 88px;
+        position: relative;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .inspector-shell:not(.open) {
+        display: none;
       }
     }
 
@@ -358,51 +365,46 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-36 md:pb-16">
+<body class="min-h-screen pb-48 md:pb-16">
 
-  <!-- Sticky Top Bar (64px height on warm cream canvas) -->
+  <!-- Sticky Top Bar -->
   <header class="top-nav">
-    <div class="max-w-[1140px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <!-- Anthropic-inspired Radial Spike Mark -->
+    <div class="max-w-[1140px] mx-auto sm:h-full px-4 sm:px-6 py-2.5 sm:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <svg class="w-5 h-5 shrink-0 text-[#D97757]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 2V22M2 12H22M4.93 4.93L19.07 19.07M19.07 4.93L4.93 19.07" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
         </svg>
-        <span class="font-editorial text-[22px] sm:text-[25px] text-[#141413] truncate">
+        <span class="font-editorial text-[20px] sm:text-[25px] text-[#141413] truncate">
           Korean Morpheme Explorer
         </span>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="recallToggleBtn" type="button" class="btn-cream !h-9 !px-3 text-xs sm:text-sm" title="Blur English translations to practice active recall">
-          <span id="recallDot" class="w-2 h-2 rounded-full bg-[#8E8B82]"></span>
-          <span class="hidden sm:inline">Active Recall</span>
-          <span class="sm:hidden">Recall</span>
-        </button>
+      <div class="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:shrink-0 justify-between sm:justify-end">
+        <nav class="mode-switch w-full sm:w-auto flex" aria-label="Primary views">
+          <button id="navGenerateBtn" type="button" class="mode-btn active flex-1 sm:flex-initial !px-2 sm:!px-3.5 text-center" aria-current="page">Generate</button>
+          <button id="navAnalyzeBtn" type="button" class="mode-btn flex-1 sm:flex-initial !px-2 sm:!px-3.5 text-center">Analyze</button>
+          <button id="navHistoryBtn" type="button" class="mode-btn flex-1 sm:flex-initial !px-2 sm:!px-3.5 text-center">History <span id="navHistoryCount" class="font-code text-[11px] ml-0.5">0</span></button>
+          <button id="navSavedBtn" type="button" class="mode-btn flex-1 sm:flex-initial !px-2 sm:!px-3.5 text-center">Saved <span id="navSavedCount" class="font-code text-[11px] ml-0.5">0</span></button>
+        </nav>
 
-        <button id="keyToggleBtn" type="button" class="btn-cream !h-9 !px-3 text-xs sm:text-sm">
+        <button id="keyToggleBtn" type="button" class="btn-cream !h-9 !px-2.5 sm:!px-3 text-xs sm:text-sm shrink-0" title="Gemini API Key Settings">
           <span id="keyStatusDot" class="w-2 h-2 rounded-full bg-[#8E8B82]"></span>
-          <span>API Key</span>
+          <span class="hidden sm:inline">API Key</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content Container -->
-  <div class="max-w-[1140px] mx-auto px-4 sm:px-6 pt-6 sm:pt-9">
+  <div class="max-w-[1140px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
 
-    <!-- Collapsible Dark Navy API Key & Cache Drawer -->
+    <!-- Collapsible Dark Navy API Key Drawer -->
     <section id="keyDrawer" class="hidden mb-6 dark-product-card p-5 sm:p-6" aria-label="Gemini API Key Settings">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-        <div>
-          <span class="font-code text-[11px] uppercase tracking-[1.5px] text-[#D97757] block mb-1">
-            Live Generation &amp; Cache
-          </span>
-          <h2 class="text-[15px] font-medium text-[#FAF9F5] m-0">
-            Personal Gemini API Key (Stored in Browser LocalStorage)
-          </h2>
-        </div>
-        <span id="cacheCountBadge" class="font-code text-xs text-[#A09D96] bg-[#262624] px-3 py-1 rounded-full self-start sm:self-auto">
+        <h2 class="text-[14.5px] font-medium text-[#FAF9F5] m-0">
+          Personal Gemini API Key (stored in browser)
+        </h2>
+        <span id="cacheCountBadge" class="font-code text-xs text-[#A09D96] bg-[#262624] px-2.5 py-1 rounded-full self-start sm:self-auto">
           0 cached sets
         </span>
       </div>
@@ -426,43 +428,37 @@
       </p>
     </section>
 
-    <!-- Target Input Bar & Preset Category Tabs -->
-    <section class="bg-[#F0EEE6] border border-[#E5E2D9] rounded-[12px] p-4 sm:p-6 mb-7">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-        <div class="mode-switch" role="tablist" aria-label="Explorer mode">
-          <button id="modeGenerateBtn" class="mode-btn active" type="button" role="tab" aria-selected="true" data-mode="generate">
-            Generate 5 Sentences
-          </button>
-          <button id="modeAnalyzeBtn" class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="analyze">
-            Analyze Sentence
-          </button>
-        </div>
-        <span id="modeSkillHint" class="font-code text-[11px] text-[#5E5D59]">
-          Skills: sentences-generator → morpheme-analyzer
-        </span>
+    <!-- Target Input Bar -->
+    <section id="searchCard" class="mb-7">
+      <div class="mb-4">
+        <h1 id="searchViewTitle" class="font-editorial text-[34px] sm:text-[40px] leading-[1.08] text-[#141413] m-0 mb-1.5">
+          Generate
+        </h1>
+        <p id="searchViewSubtitle" class="text-[15px] text-[#5E5D59] m-0">
+          Explore a Korean verb, noun, particle, or grammar pattern through 5 contextual sentences.
+        </p>
       </div>
 
-      <form id="searchForm" class="flex flex-col sm:flex-row gap-2.5 mb-4">
-        <div class="relative flex-1 flex items-center">
+      <form id="searchForm" class="flex flex-row items-center gap-2 sm:gap-2.5 max-w-3xl">
+        <div class="relative flex-1 min-w-0 flex items-center">
           <input
             id="targetInput"
             type="text"
-            value="듣다"
             placeholder="Enter a Korean verb, noun, particle, or pattern (e.g., 듣다, 에서, -기 때문에)..."
             aria-label="Korean target word, grammar pattern, or sentence"
-            class="font-hangul w-full h-[40px] px-3.5 text-[16px] bg-[#FAF9F5] text-[#141413] placeholder-[#8E8B82] border border-[#E5E2D9] rounded-[8px] focus:outline-none focus:border-[#D97757]"
+            class="font-hangul w-full h-[42px] px-3 sm:px-3.5 text-[15px] sm:text-[16px] bg-white text-[#141413] placeholder-[#8E8B82] border border-[#E5E2D9] rounded-[8px] focus:outline-none focus:border-[#D97757]"
           />
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="generateBtn" type="submit" class="btn-coral flex-1 sm:flex-initial">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="generateBtn" type="submit" class="btn-coral !h-[42px] !px-3.5 sm:!px-[18px] !text-[13px] sm:!text-[14px] shrink-0">
             <span id="generateBtnLabel">Generate</span>
           </button>
           <button
             id="forceRefreshBtn"
             type="button"
-            class="btn-cream !px-3"
-            title="Bypass cache and regenerate fresh output"
-            aria-label="Regenerate fresh output"
+            class="btn-cream !h-[42px] !w-[42px] sm:!w-auto !px-0 sm:!px-3 shrink-0"
+            title="Regenerate fresh output"
+            aria-label="Refresh"
           >
             <svg class="w-4 h-4 text-[#3D3D3A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -472,136 +468,131 @@
             </svg>
             <span class="text-xs text-[#5E5D59] hidden sm:inline">Refresh</span>
           </button>
+          <button
+            id="surpriseBtn"
+            type="button"
+            class="btn-cream !h-[42px] !w-[42px] sm:!w-auto !px-0 sm:!px-3 shrink-0"
+            title="Surprise me with a random example"
+            aria-label="Surprise me"
+          >
+            <svg class="w-4 h-4 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+            </svg>
+            <span class="text-xs text-[#5E5D59] hidden sm:inline">Surprise me</span>
+          </button>
         </div>
       </form>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E5E2D9]">
-        <div id="generatePresetsWrap" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Preset study targets">
-          <span class="text-xs font-medium text-[#5E5D59] mr-1.5">Presets:</span>
-          <button class="category-tab active" type="button" data-preset="듣다">듣다</button>
-          <button class="category-tab" type="button" data-preset="준비하다">준비하다</button>
-          <button class="category-tab" type="button" data-preset="-아/어서">-아/어서</button>
-          <button id="savedFilterBtn" class="category-tab hidden" type="button" data-filter="saved">
-            Saved (<span id="savedCount">0</span>)
-          </button>
-        </div>
-        <div id="analyzePresetsWrap" class="hidden flex-wrap items-center gap-1.5" role="tablist" aria-label="Preset sentences to analyze">
-          <span class="text-xs font-medium text-[#5E5D59] mr-1.5">Sample:</span>
-          <button class="category-tab active" type="button" data-analyze-preset="어제 친구가 도서관에서 책을 조용히 읽었어요.">
-            어제 친구가 도서관에서 책을 조용히 읽었어요.
-          </button>
-        </div>
-        <span id="sourceModeLabel" class="font-code text-[11px] text-[#5E5D59]">
-          Built-in preset
-        </span>
-      </div>
     </section>
 
     <!-- Status / Error Banner -->
     <div id="statusBanner" class="hidden mb-6 px-4 py-3 rounded-[8px] text-sm border" role="status"></div>
 
-    <!-- Editorial Two-Column Workspace (Left: Target Header + 5 Sentence Cards | Right: Sticky Dark Inspector on Desktop) -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-7 items-start">
+    <!-- History View -->
+    <section id="historyView" class="hidden" aria-label="Exploration history">
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-5 border-b border-[#E5E2D9]">
+        <div>
+          <h1 class="font-editorial text-[34px] sm:text-[40px] leading-[1.08] text-[#141413] m-0 mb-1.5">
+            History
+          </h1>
+          <p class="text-[15px] text-[#5E5D59] m-0">
+            Recent words, grammar patterns, and sentences you’ve explored. Select any entry to reopen it.
+          </p>
+        </div>
+        <button id="clearHistoryBtn" type="button" class="btn-cream !h-9 !px-3.5 text-xs text-[#5E5D59]">
+          Clear history
+        </button>
+      </div>
+      <div id="historyList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
 
-      <!-- Left Editorial Column (7 cols on desktop) -->
+    <!-- Saved Sentences Header (Full Width) -->
+    <section id="savedViewHeader" class="hidden mb-5 pb-5 border-b border-[#E5E2D9]" aria-label="Saved sentences header">
+      <div class="flex items-center flex-wrap gap-3 mb-1.5">
+        <h1 class="font-editorial text-[34px] sm:text-[40px] leading-[1.08] text-[#141413] m-0">
+          Saved Sentences
+        </h1>
+        <span id="savedHeaderCount" class="font-code text-[11px] uppercase tracking-[1.4px] px-2.5 py-1 rounded-full bg-[#F0EEE6] text-[#5E5D59] border border-[#E5E2D9]">
+          0 saved
+        </span>
+      </div>
+      <p class="text-[15px] text-[#5E5D59] m-0">
+        Bookmarked sentences with interactive morpheme inspection and active recall.
+      </p>
+    </section>
+
+    <!-- Editorial Two-Column Workspace (Explorer & Saved) -->
+    <div id="workspaceGrid" class="grid grid-cols-1 md:grid-cols-12 gap-7 items-start">
+
+      <!-- Left Editorial Column -->
       <div class="md:col-span-7 lg:col-span-8">
 
-        <!-- Target Summary Header -->
-        <section id="targetSummary" class="mb-7 pb-6 border-b border-[#E5E2D9]" aria-label="Target lexical and grammar summary"></section>
+        <section id="targetSummary" class="mb-4 pb-5 border-b border-[#E5E2D9]" aria-label="Target lexical and grammar summary"></section>
 
-        <!-- 5 Sentence Cards Feed -->
+        <!-- Study Controls & Role Cues Legend Row -->
+        <div id="studyControlsRow" class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
+          <div class="flex items-center gap-2">
+            <button id="roleCuesBtn" type="button" class="btn-cream !h-8 !px-3 text-xs" title="Show subtle color underlines for particles, endings, and target morphemes">
+              <span id="roleCuesDot" class="w-2 h-2 rounded-full bg-[#8E8B82]"></span>
+              <span>Role Cues</span>
+            </button>
+
+            <button id="recallToggleBtn" type="button" class="btn-cream !h-8 !px-3 text-xs" title="Blur translations to practice active recall">
+              <span id="recallDot" class="w-2 h-2 rounded-full bg-[#8E8B82]"></span>
+              <span>Active Recall</span>
+            </button>
+          </div>
+
+          <div id="roleCuesLegend" class="hidden items-center gap-3 text-[11px] text-[#5E5D59] font-code">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-0.5 bg-[#D97757] rounded-full"></span>Target
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-0.5 bg-[#5DB8A6] rounded-full"></span>Particle
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-0.5 bg-[#E8A55A] rounded-full"></span>Grammar
+            </span>
+          </div>
+        </div>
+
         <main id="sentencesFeed" class="flex flex-col gap-4" aria-label="Contextual example sentences"></main>
       </div>
 
-      <!-- Right Column: Morpheme Inspector (Dark Navy #191919 Product Surface) -->
+      <!-- Right Column: Minimal Dark Navy Morpheme Inspector -->
       <aside class="md:col-span-5 lg:col-span-4 inspector-shell" id="inspectorShell" aria-label="Morpheme inspector">
         <div class="dark-product-card p-5 sm:p-6">
-          <!-- Inspector Top Utility Bar -->
-          <div class="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-[#262624]">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-[#D97757]"></span>
-              <span class="font-code text-[11px] uppercase tracking-[1.5px] text-[#A09D96]">
-                Morpheme Inspector
-              </span>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <button
-                id="prevTokenBtn"
-                type="button"
-                class="w-7 h-7 rounded-[6px] bg-[#262624] text-[#FAF9F5] flex items-center justify-center text-xs disabled:opacity-35"
-                title="Previous morpheme"
-                aria-label="Previous morpheme"
-              >
-                ←
-              </button>
-              <button
-                id="nextTokenBtn"
-                type="button"
-                class="w-7 h-7 rounded-[6px] bg-[#262624] text-[#FAF9F5] flex items-center justify-center text-xs disabled:opacity-35"
-                title="Next morpheme"
-                aria-label="Next morpheme"
-              >
-                →
-              </button>
-              <button
-                id="inspCloseBtn"
-                type="button"
-                class="md:hidden ml-1 px-2.5 h-7 rounded-[6px] bg-[#262624] text-[#A09D96] text-xs font-medium"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-
-          <!-- Empty State (Desktop before any token is clicked) -->
-          <div id="inspectorEmptyState" class="py-6 text-center">
-            <p class="font-editorial text-xl text-[#FAF9F5] mb-1.5">
-              Select any morpheme
-            </p>
+          <!-- Empty State -->
+          <div id="inspectorEmptyState" class="hidden py-4 text-center">
+            <p class="font-editorial text-xl text-[#FAF9F5] mb-1.5">Select any morpheme</p>
             <p class="text-sm text-[#A09D96] m-0 leading-relaxed">
-              Hover or tap any stem, particle, conjugation marker, or ending in the sentences to inspect how it shifts meaning and form.
+              Tap any stem, particle, conjugation marker, or ending to inspect its role and form.
             </p>
           </div>
 
-          <!-- Populated Morpheme Detail State -->
-          <div id="inspectorContent" class="hidden">
-            <!-- Prominent Surface + Secondary Role & Sino-Korean zh Badges to the Right -->
-            <div class="flex items-baseline flex-wrap gap-2.5 mb-2">
-              <span id="inspSurface" class="font-hangul text-[32px] leading-tight font-medium text-[#FAF9F5]"></span>
-
-              <span id="inspRole" class="font-code text-[11px] uppercase tracking-[1px] px-2.5 py-1 rounded-full bg-[#262624] text-[#FAF9F5] border border-[#363532]"></span>
-
-              <span id="inspZh" class="hidden font-hangul text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#D97757] text-white"></span>
+          <!-- Populated Morpheme Detail State (3 clean lines) -->
+          <div id="inspectorContent">
+            <!-- Line 1: Morpheme, Role, Base Form -->
+            <div class="flex items-baseline justify-between gap-2 mb-3">
+              <div class="flex items-baseline flex-wrap gap-2.5">
+                <span id="inspSurface" class="font-hangul text-[30px] leading-tight font-medium text-[#FAF9F5]"></span>
+                <span id="inspRole" class="font-code text-[11px] uppercase tracking-[1px] px-2.5 py-0.5 rounded-full bg-[#262624] text-[#FAF9F5] border border-[#363532]"></span>
+                <span id="inspBase" class="font-hangul text-sm text-[#E8A55A]"></span>
+                <span id="inspZh" class="hidden font-hangul text-xs font-medium px-2 py-0.5 rounded-full bg-[#D97757] text-white"></span>
+              </div>
+              <button id="inspCloseBtn" type="button" class="md:hidden shrink-0 px-2.5 h-7 rounded-[6px] bg-[#262624] text-[#A09D96] text-xs font-medium">Close</button>
             </div>
 
-            <!-- Dictionary / Base Form Arrow -->
-            <div id="inspBaseRow" class="mb-4">
-              <span id="inspBase" class="font-hangul text-sm text-[#E8A55A]"></span>
-            </div>
+            <!-- Line 2: Meaning (no subtitle, no box) -->
+            <p id="inspMeaning" class="text-[15.5px] text-[#FAF9F5] m-0 leading-snug"></p>
 
-            <!-- English Meaning -->
-            <div class="bg-[#1F1E1B] border border-[#262624] rounded-[8px] p-3.5 mb-3">
-              <span class="font-code text-[10px] uppercase tracking-[1.4px] text-[#8E8B82] block mb-1">
-                Meaning
-              </span>
-              <p id="inspMeaning" class="text-[15px] text-[#FAF9F5] m-0 leading-snug"></p>
-            </div>
-
-            <!-- Stem Shift / Grammar Effect (shown only for non-stem items) -->
-            <div id="inspEffectWrap" class="bg-[#1F1E1B] border border-[#262624] rounded-[8px] p-3.5">
-              <span class="font-code text-[10px] uppercase tracking-[1.4px] text-[#8E8B82] block mb-1">
-                Grammar &amp; Stem Shift
-              </span>
-              <p id="inspEffect" class="text-[13.5px] text-[#A09D96] m-0 leading-relaxed"></p>
-            </div>
+            <!-- Line 3: Grammar & Stem Shift (no subtitle, no box) -->
+            <p id="inspEffect" class="hidden text-[13.5px] text-[#A09D96] mt-2.5 mb-0 leading-relaxed"></p>
           </div>
         </div>
       </aside>
     </div>
   </div>
 
-  <!-- Desktop Floating Hover Tooltip -->
   <div id="hoverTooltip" class="hover-tooltip" aria-hidden="true"></div>
 
   <script>
@@ -609,6 +600,7 @@
     const CACHE_PREFIX = "kme_claude_study_cache_v2_";
     const ANALYZE_CACHE_PREFIX = "kme_claude_analyze_cache_v2_";
     const SAVED_SENTENCES_KEY = "kme_claude_saved_sentences_v1";
+    const HISTORY_KEY = "kme_claude_history_v1";
 
     /* Pre-loaded curated datasets for the 3 core presets */
     const PRESET_DATA = {
@@ -1093,19 +1085,25 @@ For each provided Korean sentence:
 3. Also provide "register", "tense", natural English "translationEn", and natural Simplified Chinese "translationZh" for each sentence.`;
 
     /* State */
+    let currentView = "generate"; // "generate" | "analyze" | "history" | "saved"
     let currentMode = "generate"; // "generate" | "analyze"
-    let currentData = PRESET_DATA["듣다"];
+    let lastGenerateKey = "";
+    let lastAnalyzeKey = "";
+    let lastGenerateData = null;
+    let lastAnalyzeData = null;
+    let currentData = null;
     let selectedCoords = null; // { sIndex, tIndex }
     let recallBlurActive = false;
-    let showingSavedOnly = false;
+    let roleCuesActive = false;
 
     /* DOM References */
-    const modeGenerateBtn = document.getElementById("modeGenerateBtn");
-    const modeAnalyzeBtn = document.getElementById("modeAnalyzeBtn");
-    const modeSkillHint = document.getElementById("modeSkillHint");
-    const generatePresetsWrap = document.getElementById("generatePresetsWrap");
-    const analyzePresetsWrap = document.getElementById("analyzePresetsWrap");
-    const generateBtnLabel = document.getElementById("generateBtnLabel");
+    const topNav = document.querySelector(".top-nav");
+    const navGenerateBtn = document.getElementById("navGenerateBtn");
+    const navAnalyzeBtn = document.getElementById("navAnalyzeBtn");
+    const navHistoryBtn = document.getElementById("navHistoryBtn");
+    const navSavedBtn = document.getElementById("navSavedBtn");
+    const navHistoryCount = document.getElementById("navHistoryCount");
+    const navSavedCount = document.getElementById("navSavedCount");
 
     const keyToggleBtn = document.getElementById("keyToggleBtn");
     const keyStatusDot = document.getElementById("keyStatusDot");
@@ -1117,20 +1115,32 @@ For each provided Korean sentence:
     const cacheCountBadge = document.getElementById("cacheCountBadge");
     const keyStatusText = document.getElementById("keyStatusText");
 
-    const recallToggleBtn = document.getElementById("recallToggleBtn");
-    const recallDot = document.getElementById("recallDot");
-
+    const searchCard = document.getElementById("searchCard");
+    const searchViewTitle = document.getElementById("searchViewTitle");
+    const searchViewSubtitle = document.getElementById("searchViewSubtitle");
     const searchForm = document.getElementById("searchForm");
     const targetInput = document.getElementById("targetInput");
     const generateBtn = document.getElementById("generateBtn");
+    const generateBtnLabel = document.getElementById("generateBtnLabel");
     const forceRefreshBtn = document.getElementById("forceRefreshBtn");
-    const sourceModeLabel = document.getElementById("sourceModeLabel");
+    const surpriseBtn = document.getElementById("surpriseBtn");
     const statusBanner = document.getElementById("statusBanner");
 
-    const savedFilterBtn = document.getElementById("savedFilterBtn");
-    const savedCountEl = document.getElementById("savedCount");
+    const historyView = document.getElementById("historyView");
+    const historyList = document.getElementById("historyList");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 
+    const savedViewHeader = document.getElementById("savedViewHeader");
+    const savedHeaderCount = document.getElementById("savedHeaderCount");
+
+    const workspaceGrid = document.getElementById("workspaceGrid");
     const targetSummary = document.getElementById("targetSummary");
+    const studyControlsRow = document.getElementById("studyControlsRow");
+    const roleCuesBtn = document.getElementById("roleCuesBtn");
+    const roleCuesDot = document.getElementById("roleCuesDot");
+    const roleCuesLegend = document.getElementById("roleCuesLegend");
+    const recallToggleBtn = document.getElementById("recallToggleBtn");
+    const recallDot = document.getElementById("recallDot");
     const sentencesFeed = document.getElementById("sentencesFeed");
 
     const inspectorShell = document.getElementById("inspectorShell");
@@ -1138,14 +1148,10 @@ For each provided Korean sentence:
     const inspectorContent = document.getElementById("inspectorContent");
     const inspSurface = document.getElementById("inspSurface");
     const inspRole = document.getElementById("inspRole");
-    const inspZh = document.getElementById("inspZh");
-    const inspBaseRow = document.getElementById("inspBaseRow");
     const inspBase = document.getElementById("inspBase");
+    const inspZh = document.getElementById("inspZh");
     const inspMeaning = document.getElementById("inspMeaning");
-    const inspEffectWrap = document.getElementById("inspEffectWrap");
     const inspEffect = document.getElementById("inspEffect");
-    const prevTokenBtn = document.getElementById("prevTokenBtn");
-    const nextTokenBtn = document.getElementById("nextTokenBtn");
     const inspCloseBtn = document.getElementById("inspCloseBtn");
 
     const hoverTooltip = document.getElementById("hoverTooltip");
@@ -1164,7 +1170,8 @@ For each provided Korean sentence:
 
     function getSavedSentences() {
       try {
-        return JSON.parse(localStorage.getItem(SAVED_SENTENCES_KEY) || "[]");
+        const parsed = JSON.parse(localStorage.getItem(SAVED_SENTENCES_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
       } catch {
         return [];
       }
@@ -1172,18 +1179,44 @@ For each provided Korean sentence:
 
     function setSavedSentences(list) {
       localStorage.setItem(SAVED_SENTENCES_KEY, JSON.stringify(list));
-      syncSavedUI();
+      updateNavCounts();
     }
 
-    function syncSavedUI() {
-      const list = getSavedSentences();
-      savedCountEl.textContent = String(list.length);
-      if (list.length > 0 || showingSavedOnly) {
-        savedFilterBtn.classList.remove("hidden");
-      } else {
-        savedFilterBtn.classList.add("hidden");
+    function getHistoryItems() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
       }
-      savedFilterBtn.classList.toggle("active", showingSavedOnly);
+    }
+
+    function setHistoryItems(list) {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      updateNavCounts();
+    }
+
+    function formatHistoryTimestamp(ts) {
+      if (!ts) return "";
+      if (typeof ts === "string") return ts;
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return "Just now";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 7) return `${diffDay}d ago`;
+      return new Date(ts).toLocaleDateString();
+    }
+
+    function updateNavCounts() {
+      const historyCount = getHistoryItems().length;
+      const savedCount = getSavedSentences().length;
+      navHistoryCount.textContent = String(historyCount);
+      navSavedCount.textContent = String(savedCount);
+      savedHeaderCount.textContent = `${savedCount} saved`;
+      savedHeaderCount.classList.toggle("hidden", savedCount === 0);
     }
 
     function countCachedSets() {
@@ -1223,40 +1256,36 @@ For each provided Korean sentence:
       statusBanner.textContent = message;
     }
 
-    function syncPresetActive(query) {
-      document.querySelectorAll(".preset-chip, .category-tab[data-preset]").forEach((tab) => {
-        tab.classList.toggle("active", !showingSavedOnly && tab.dataset.preset === query);
-      });
+    function normalizeRole(role) {
+      if (!role) return "morpheme";
+      if (role === "particle/maker") return "particle/marker";
+      return role;
+    }
+
+    function roleCssClass(role) {
+      const normalized = normalizeRole(role);
+      if (normalized === "stem") return "role-stem";
+      if (normalized === "particle/marker") return "role-particle";
+      return "role-grammar";
     }
 
     function renderTargetSummary(data) {
-      if (showingSavedOnly) {
-        targetSummary.innerHTML = `
-          <div class="flex items-baseline flex-wrap gap-3 mb-2">
-            <h1 class="font-editorial text-[34px] sm:text-[42px] leading-[1.1] text-[#141413] m-0">
-              Saved Sentences
-            </h1>
-            <span class="font-code text-xs uppercase tracking-[1.2px] px-2.5 py-1 rounded-full bg-[#F0EEE6] text-[#5E5D59] border border-[#E5E2D9]">
-              Review Collection
-            </span>
-          </div>
-          <p class="text-[15px] text-[#3D3D3A] m-0 leading-relaxed max-w-[68ch]">
-            Bookmarked sentences across your study sessions. Tap any morpheme to inspect its stem or grammar function.
-          </p>
-        `;
+      if (!data || currentMode === "analyze" || currentView === "saved") {
+        targetSummary.innerHTML = "";
+        targetSummary.classList.add("hidden");
         return;
       }
-
+      targetSummary.classList.remove("hidden");
       const t = data.target || {};
       const zhBadge = t.isSinoKorean && t.zh
         ? `<span class="font-hangul text-xs font-medium px-3 py-1 rounded-full bg-[#D97757] text-white">源 ${escapeHtml(t.zh)}</span>`
         : "";
 
       targetSummary.innerHTML = `
-        <div class="flex items-baseline flex-wrap gap-3 mb-2.5">
-          <h1 class="font-editorial font-hangul text-[36px] sm:text-[44px] leading-[1.08] text-[#141413] m-0">
+        <div class="flex items-baseline flex-wrap gap-3 mb-2">
+          <h2 class="font-editorial font-hangul text-[34px] sm:text-[42px] leading-[1.08] text-[#141413] m-0">
             ${escapeHtml(t.dictionaryForm || t.input || "")}
-          </h1>
+          </h2>
           ${t.type ? `<span class="font-code text-[11px] uppercase tracking-[1.4px] px-2.5 py-1 rounded-full bg-[#F0EEE6] text-[#5E5D59] border border-[#E5E2D9]">${escapeHtml(t.type)}</span>` : ""}
           ${zhBadge}
         </div>
@@ -1264,6 +1293,17 @@ For each provided Korean sentence:
           ${escapeHtml(t.stemNotes || "")}
         </p>
       `;
+    }
+
+    function isTargetToken(tok) {
+      if (tok.isTarget) return true;
+      const target = currentData?.target;
+      if (!target || currentMode !== "generate" || currentView === "saved") return false;
+      const dict = (target.dictionaryForm || "").trim();
+      const input = (target.input || "").trim();
+      const base = (tok.baseForm || "").trim();
+      if (!base) return false;
+      return (dict && base === dict) || (input && base === input);
     }
 
     function buildSentenceTokensHtml(sentence, sIndex) {
@@ -1288,15 +1328,15 @@ For each provided Korean sentence:
           cursor = foundAt;
         }
 
-        const roleClass = tok.role === "stem" ? "role-stem" : "role-other";
         const isSelected =
           selectedCoords &&
           selectedCoords.sIndex === sIndex &&
           selectedCoords.tIndex === tIndex
             ? " selected"
             : "";
+        const isTarget = isTargetToken(tok) ? " is-target" : "";
 
-        html += `<span class="morpheme-token ${roleClass}${isSelected}" role="button" tabindex="0" data-s="${sIndex}" data-t="${tIndex}">${escapeHtml(surface)}</span>`;
+        html += `<span class="morpheme-token ${roleCssClass(tok.role)}${isTarget}${isSelected}" role="button" tabindex="0" data-s="${sIndex}" data-t="${tIndex}">${escapeHtml(surface)}</span>`;
 
         if (foundAt >= 0) {
           cursor = foundAt + surface.length;
@@ -1314,112 +1354,90 @@ For each provided Korean sentence:
     }
 
     function getActiveSentenceList() {
-      if (showingSavedOnly) {
+      if (currentView === "saved") {
         return getSavedSentences();
       }
-      return Array.isArray(currentData.sentences) ? currentData.sentences : [];
-    }
-
-    function normalizeRole(role) {
-      if (!role) return "morpheme";
-      if (role === "particle/maker") return "particle/marker";
-      return role;
+      return Array.isArray(currentData?.sentences) ? currentData.sentences : [];
     }
 
     function renderSentences() {
       const sentences = getActiveSentenceList();
-      const savedList = getSavedSentences();
-      const savedHangulSet = new Set(savedList.map((item) => item.hangul));
+      const savedHangulSet = new Set(getSavedSentences().map((item) => item.hangul));
 
-      if (!sentences.length) {
+      if (currentView === "saved" && !sentences.length) {
+        workspaceGrid.classList.remove("hidden");
+        studyControlsRow.classList.add("hidden");
+        inspectorShell.classList.add("hidden");
         sentencesFeed.innerHTML = `
-          <div class="sentence-card text-center py-10">
-            <p class="font-editorial text-xl text-[#141413] mb-1">No sentences to display</p>
-            <p class="text-sm text-[#5E5D59] m-0">Select a preset tab or generate sentences for a Korean target above.</p>
+          <div class="bg-[#F0EEE6] border border-[#E5E2D9] rounded-[12px] p-8 text-center">
+            <p class="font-editorial text-[22px] text-[#141413] m-0 mb-1.5">No saved sentences yet</p>
+            <p class="text-[14px] text-[#5E5D59] m-0 mb-4">Bookmark any sentence in Generate or Analyze to review its morphemes here.</p>
+            <button type="button" id="emptySavedGoBtn" class="btn-coral">Back to Generate</button>
           </div>
         `;
+        closeInspector();
+        document.getElementById("emptySavedGoBtn")?.addEventListener("click", () => setView("generate"));
         return;
       }
+
+      if (currentView !== "saved" && !currentData) {
+        workspaceGrid.classList.add("hidden");
+        studyControlsRow.classList.add("hidden");
+        inspectorShell.classList.add("hidden");
+        closeInspector();
+        sentencesFeed.innerHTML = "";
+        return;
+      }
+
+      if (currentView !== "history") {
+        workspaceGrid.classList.remove("hidden");
+      }
+      inspectorShell.classList.remove("hidden");
+      studyControlsRow.classList.remove("hidden");
 
       sentencesFeed.innerHTML = sentences
         .map((s, sIndex) => {
           const isSaved = savedHangulSet.has(s.hangul);
           const hasActiveToken = selectedCoords && selectedCoords.sIndex === sIndex;
-
-          const registerPill = s.register
-            ? `<span class="font-code text-[10px] uppercase tracking-[0.8px] px-2 py-0.5 rounded-full bg-[#E8E0D2] text-[#3D3D3A]">${escapeHtml(s.register)}</span>`
-            : "";
-
-          const tensePill = s.tense
-            ? `<span class="font-code text-[10px] uppercase tracking-[0.8px] px-2 py-0.5 rounded-full bg-[#E8E0D2] text-[#3D3D3A]">${escapeHtml(s.tense)}</span>`
-            : "";
-
-          const slotPills = Array.isArray(s.slotMix)
-            ? s.slotMix
-                .map(
-                  (slot) =>
-                    `<span class="font-code text-[10px] uppercase tracking-[0.8px] px-2 py-0.5 rounded-full bg-[#FAF9F5] text-[#5E5D59] border border-[#E5E2D9]">${escapeHtml(slot)}</span>`
-                )
-                .join("")
-            : "";
-
-          const omittedText =
-            Array.isArray(s.omittedSlots) && s.omittedSlots.length
-              ? `<span class="font-code text-[10px] text-[#8E8B82] ml-1">dropped: ${escapeHtml(s.omittedSlots.join(", "))}</span>`
-              : "";
-
+          const metaParts = [
+            currentView === "saved" && s._sourceTarget ? `from ${s._sourceTarget}` : "",
+            s.tense,
+            s.register
+          ].filter(Boolean).join(" · ");
           const analyzingBadge = s.analyzingTokens
-            ? `<span class="font-code text-[10px] text-[#D97757] ml-1">analyzing morphemes…</span>`
+            ? `<span class="font-code text-[10px] text-[#D97757] ml-1.5">analyzing morphemes…</span>`
             : "";
 
           const enText = s.translationEn || s.translation || "";
           const zhText = s.translationZh || "";
 
           return `
-            <article class="sentence-card ${hasActiveToken ? "has-active-token" : ""}">
-              <!-- Top Metadata Strip -->
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <div class="flex items-center flex-wrap gap-1.5">
-                  <span class="font-code text-[11px] font-medium text-[#8E8B82] mr-1">
-                    ${sIndex + 1}/${sentences.length}
-                  </span>
-                  ${registerPill}
-                  ${tensePill}
-                  ${slotPills}
-                  ${omittedText}
-                  ${analyzingBadge}
+            <article class="sentence-card ${hasActiveToken ? "has-active-token" : ""}" data-card="${sIndex}">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-code text-[11px] text-[#5E5D59] min-w-0 truncate">${escapeHtml(metaParts)}${analyzingBadge}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" class="copy-btn p-1.5 rounded-[6px] text-[#5E5D59] hover:text-[#141413] hover:bg-[#E8E0D2]/60 transition-colors" data-s="${sIndex}" title="Copy sentence and translations" aria-label="Copy sentence and translations">
+                    <svg class="w-4 h-4 copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    </svg>
+                    <svg class="w-4 h-4 check-icon hidden text-[#5DB872]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  </button>
+                  <button type="button" class="bookmark-btn p-1.5 rounded-[6px] text-[#5E5D59] hover:text-[#B85335] hover:bg-[#E8E0D2]/60 transition-colors" data-s="${sIndex}" title="${isSaved ? "Remove bookmark" : "Save sentence"}" aria-label="${isSaved ? "Remove bookmark" : "Save sentence"}">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isSaved ? "#B85335" : "none"}" stroke="${isSaved ? "#B85335" : "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                    </svg>
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  class="bookmark-btn p-1.5 rounded-[6px] text-[#5E5D59] hover:text-[#D97757] transition-colors"
-                  data-s="${sIndex}"
-                  title="${isSaved ? "Remove bookmark" : "Bookmark sentence"}"
-                  aria-label="${isSaved ? "Remove bookmark" : "Bookmark sentence"}"
-                >
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isSaved ? "#D97757" : "none"}" stroke="${isSaved ? "#D97757" : "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-                  </svg>
-                </button>
               </div>
 
-              <!-- Seamless Interactive Korean Sentence -->
-              <div class="hangul-line mb-3">
-                ${buildSentenceTokensHtml(s, sIndex)}
-              </div>
+              <div class="hangul-line min-w-0 mb-3">${buildSentenceTokensHtml(s, sIndex)}</div>
 
-              <!-- Bilingual Translations (English + Simplified Chinese, with optional Active Recall blur) -->
-              <div class="pt-2.5 border-t border-[#E5E2D9] flex flex-col gap-1">
-                ${enText ? `
-                  <p class="translation-text text-[14.5px] text-[#5E5D59] m-0 leading-snug transition-all cursor-pointer ${recallBlurActive ? "translation-blur" : ""}" title="Click to toggle reveal">
-                    ${escapeHtml(enText)}
-                  </p>
-                ` : ""}
-                ${zhText ? `
-                  <p class="translation-text font-hangul text-[13.5px] text-[#8E8B82] m-0 leading-snug transition-all cursor-pointer ${recallBlurActive ? "translation-blur" : ""}" title="Click to toggle reveal">
-                    ${escapeHtml(zhText)}
-                  </p>
-                ` : ""}
+              <div class="pt-2.5 border-t border-[#E5E2D9] flex flex-col gap-0.5">
+                ${enText ? `<p class="translation-text text-[14.5px] text-[#3D3D3A] m-0 leading-snug cursor-pointer ${recallBlurActive ? "translation-blur" : ""}" title="Click to toggle reveal">${escapeHtml(enText)}</p>` : ""}
+                ${zhText ? `<p class="translation-text font-hangul text-[13.5px] text-[#5E5D59] m-0 leading-snug cursor-pointer ${recallBlurActive ? "translation-blur" : ""}" title="Click to toggle reveal">${escapeHtml(zhText)}</p>` : ""}
               </div>
             </article>
           `;
@@ -1427,8 +1445,70 @@ For each provided Korean sentence:
         .join("");
     }
 
-    function renderAll(data) {
+    function renderHistory() {
+      const items = getHistoryItems();
+      clearHistoryBtn.classList.toggle("hidden", items.length === 0);
+      if (!items.length) {
+        historyList.innerHTML = `
+          <div class="md:col-span-2 bg-[#F0EEE6] border border-[#E5E2D9] rounded-[12px] p-8 text-center">
+            <p class="font-editorial text-[22px] text-[#141413] m-0 mb-1.5">No exploration history</p>
+            <p class="text-[14px] text-[#5E5D59] m-0 mb-4">Words, grammar patterns, and sentences you explore will appear here.</p>
+            <button type="button" id="emptyHistoryGoBtn" class="btn-coral">Back to Generate</button>
+          </div>
+        `;
+        document.getElementById("emptyHistoryGoBtn")?.addEventListener("click", () => setView("generate"));
+        return;
+      }
+
+      historyList.innerHTML = items
+        .map((item, idx) => `
+          <button type="button" class="history-item-btn w-full text-left sentence-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer" data-h="${idx}">
+            <div class="min-w-0">
+              <p class="font-hangul text-[20px] sm:text-[22px] font-medium text-[#141413] m-0 mb-1 truncate">${escapeHtml(item.query)}</p>
+              <p class="text-[13.5px] text-[#5E5D59] m-0 truncate">${escapeHtml(item.summary || "")}</p>
+            </div>
+            <div class="flex items-center shrink-0 self-start sm:self-center">
+              <span class="font-code text-[11px] text-[#5E5D59]">${escapeHtml(formatHistoryTimestamp(item.timestamp))}</span>
+            </div>
+          </button>
+        `)
+        .join("");
+    }
+
+    function recordHistory(query, mode, data) {
+      const q = (query || "").trim();
+      if (!q || !data) return;
+      const t = data.target || {};
+      const firstSentence = data.sentences?.[0];
+      const summary = mode === "analyze"
+        ? (firstSentence?.translationEn || firstSentence?.translation || "")
+        : (t.stemNotes || "");
+      const existing = getHistoryItems();
+      const next = [
+        {
+          query: q,
+          mode,
+          type: t.type || (mode === "analyze" ? "sentence" : "word"),
+          summary,
+          timestamp: Date.now()
+        },
+        ...existing.filter((item) => !(item.query === q && item.mode === mode))
+      ].slice(0, 40);
+      setHistoryItems(next);
+    }
+
+    function renderAll(data, { record = false, query = "" } = {}) {
       currentData = data;
+      if (currentMode === "analyze") {
+        lastAnalyzeData = data;
+        if (query) lastAnalyzeKey = query;
+      } else {
+        lastGenerateData = data;
+        if (query) lastGenerateKey = query;
+      }
+      if (record && query) {
+        recordHistory(query, currentMode, data);
+      }
       renderTargetSummary(data);
       renderSentences();
     }
@@ -1439,37 +1519,56 @@ For each provided Korean sentence:
       return s?.tokens?.[Number(tIndex)] || null;
     }
 
-    function syncInspectorNavButtons() {
-      if (!selectedCoords) {
-        prevTokenBtn.disabled = true;
-        nextTokenBtn.disabled = true;
+    function alignInspectorToSentence(sIndex) {
+      if (window.innerWidth < 768) {
+        inspectorShell.style.transform = "";
         return;
       }
-      const list = getActiveSentenceList();
-      const tokens = list?.[selectedCoords.sIndex]?.tokens || [];
-      prevTokenBtn.disabled = selectedCoords.tIndex <= 0;
-      nextTokenBtn.disabled = selectedCoords.tIndex >= tokens.length - 1;
+      const card = sentencesFeed.querySelector(`[data-card="${sIndex}"]`);
+      if (!card || !workspaceGrid) {
+        inspectorShell.style.transform = "translateY(0px)";
+        return;
+      }
+      const gridTop = workspaceGrid.getBoundingClientRect().top;
+      const cardTop = card.getBoundingClientRect().top;
+      const offsetY = Math.max(0, Math.round(cardTop - gridTop));
+      inspectorShell.style.transform = `translateY(${offsetY}px)`;
     }
 
-    function openInspector(sIndex, tIndex) {
-      const token = getTokenByCoords(sIndex, tIndex);
+    function scrollCardAboveInspector(sIndex) {
+      if (window.innerWidth >= 768) return;
+      const card = sentencesFeed.querySelector(`[data-card="${sIndex}"]`);
+      if (!card) return;
+      const inspTop = window.innerHeight - 12 - inspectorShell.offsetHeight;
+      const desiredBottom = inspTop - 12;
+      const cardRect = card.getBoundingClientRect();
+      const targetScrollY = cardRect.height > desiredBottom - 16
+        ? window.scrollY + cardRect.top - 16
+        : window.scrollY + (cardRect.bottom - desiredBottom);
+      window.scrollTo({
+        top: Math.max(0, Math.round(targetScrollY)),
+        behavior: "smooth"
+      });
+    }
+
+    function openInspector(sIndex, tIndex, options = {}) {
+      const sIdx = Number(sIndex);
+      const tIdx = Number(tIndex);
+      const token = getTokenByCoords(sIdx, tIdx);
       if (!token) return;
 
-      selectedCoords = { sIndex: Number(sIndex), tIndex: Number(tIndex) };
+      selectedCoords = { sIndex: sIdx, tIndex: tIdx };
 
-      // Highlight selected token & active sentence card without rebuilding DOM unnecessarily
       document.querySelectorAll(".morpheme-token").forEach((el) => {
-        const match =
-          Number(el.dataset.s) === selectedCoords.sIndex &&
-          Number(el.dataset.t) === selectedCoords.tIndex;
-        el.classList.toggle("selected", match);
+        el.classList.toggle(
+          "selected",
+          Number(el.dataset.s) === sIdx && Number(el.dataset.t) === tIdx
+        );
       });
-
       document.querySelectorAll(".sentence-card").forEach((card, idx) => {
-        card.classList.toggle("has-active-token", idx === selectedCoords.sIndex);
+        card.classList.toggle("has-active-token", idx === sIdx);
       });
 
-      // Populate Dark Navy Inspector
       inspectorEmptyState.classList.add("hidden");
       inspectorContent.classList.remove("hidden");
       inspectorShell.classList.add("open");
@@ -1486,23 +1585,27 @@ For each provided Korean sentence:
 
       if (token.baseForm && token.baseForm !== token.surface) {
         inspBase.textContent = `← ${token.baseForm}`;
-        inspBaseRow.classList.remove("hidden");
+        inspBase.classList.remove("hidden");
       } else {
-        inspBaseRow.classList.add("hidden");
+        inspBase.classList.add("hidden");
       }
 
       inspMeaning.textContent = token.meaning || "";
 
-      const showStemEffect = token.role !== "stem" && Boolean(token.stemEffect);
-      if (showStemEffect) {
+      if (token.role !== "stem" && token.stemEffect) {
         inspEffect.textContent = token.stemEffect;
-        inspEffectWrap.classList.remove("hidden");
+        inspEffect.classList.remove("hidden");
       } else {
         inspEffect.textContent = "";
-        inspEffectWrap.classList.add("hidden");
+        inspEffect.classList.add("hidden");
       }
 
-      syncInspectorNavButtons();
+      requestAnimationFrame(() => {
+        alignInspectorToSentence(sIdx);
+        if (options.scroll) {
+          scrollCardAboveInspector(sIdx);
+        }
+      });
     }
 
     function closeInspector() {
@@ -1512,43 +1615,58 @@ For each provided Korean sentence:
       document.querySelectorAll(".sentence-card.has-active-token").forEach((card) => card.classList.remove("has-active-token"));
       inspectorContent.classList.add("hidden");
       inspectorEmptyState.classList.remove("hidden");
-      syncInspectorNavButtons();
+      if (window.innerWidth < 768) {
+        inspectorShell.style.transform = "";
+      }
     }
 
-    function showHoverTooltip(token, clientX, clientY) {
+    function showHoverInspector(tokEl) {
+      const token = getTokenByCoords(tokEl.dataset.s, tokEl.dataset.t);
       if (!token) return;
-      const roleLabel = normalizeRole(token.role);
-      const zhHtml = token.isSinoKorean && token.zh
-        ? `<span class="font-hangul text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#D97757] text-white">源 ${escapeHtml(token.zh)}</span>`
-        : "";
+
       const baseHtml = token.baseForm && token.baseForm !== token.surface
         ? `<span class="font-hangul text-xs text-[#E8A55A]">← ${escapeHtml(token.baseForm)}</span>`
         : "";
+      const zhHtml = token.isSinoKorean && token.zh
+        ? `<span class="font-hangul text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#D97757] text-white">源 ${escapeHtml(token.zh)}</span>`
+        : "";
       const effectHtml = token.role !== "stem" && token.stemEffect
-        ? `<div class="text-[12px] text-[#A09D96] leading-snug mt-1">${escapeHtml(token.stemEffect)}</div>`
+        ? `<p class="text-[12.5px] text-[#A09D96] mt-2 mb-0 leading-relaxed">${escapeHtml(token.stemEffect)}</p>`
         : "";
 
       hoverTooltip.innerHTML = `
-        <div class="flex items-baseline flex-wrap gap-2 mb-1.5">
-          <span class="font-hangul text-lg font-medium text-[#FAF9F5]">${escapeHtml(token.surface)}</span>
-          <span class="font-code text-[10px] uppercase tracking-[0.8px] px-2 py-0.5 rounded-full bg-[#262624] text-[#FAF9F5]">${escapeHtml(roleLabel)}</span>
-          ${zhHtml}
+        <div class="flex items-baseline flex-wrap gap-2 mb-2">
+          <span class="font-hangul text-[24px] leading-tight font-medium text-[#FAF9F5]">${escapeHtml(token.surface)}</span>
+          <span class="font-code text-[10px] uppercase tracking-[1px] px-2 py-0.5 rounded-full bg-[#262624] text-[#FAF9F5] border border-[#363532]">${escapeHtml(normalizeRole(token.role))}</span>
           ${baseHtml}
+          ${zhHtml}
         </div>
-        <div class="text-[13px] text-[#FAF9F5]">${escapeHtml(token.meaning || "")}</div>
+        <p class="text-[14px] text-[#FAF9F5] m-0 leading-snug">${escapeHtml(token.meaning || "")}</p>
         ${effectHtml}
       `;
-      hoverTooltip.classList.add("visible");
 
-      const pad = 14;
-      const x = Math.min(window.innerWidth - 305, Math.max(12, clientX + pad));
-      const y = Math.min(window.innerHeight - 135, Math.max(12, clientY + pad));
-      hoverTooltip.style.left = `${x}px`;
-      hoverTooltip.style.top = `${y}px`;
+      hoverTooltip.classList.add("visible");
+      hoverTooltip.setAttribute("aria-hidden", "false");
+
+      const rect = tokEl.getBoundingClientRect();
+      const tipRect = hoverTooltip.getBoundingClientRect();
+      const margin = 10;
+
+      let left = rect.left + (rect.width / 2) - (tipRect.width / 2);
+      left = Math.max(12, Math.min(left, window.innerWidth - tipRect.width - 12));
+
+      let top = rect.top - tipRect.height - margin;
+      if (top < 72) {
+        top = rect.bottom + margin;
+      }
+
+      hoverTooltip.style.left = `${Math.round(left)}px`;
+      hoverTooltip.style.top = `${Math.round(top)}px`;
     }
 
-    function hideHoverTooltip() {
+    function hideHoverInspector() {
       hoverTooltip.classList.remove("visible");
+      hoverTooltip.setAttribute("aria-hidden", "true");
     }
 
     async function callGeminiStructured(apiKey, systemInstruction, userPrompt, schema, temperature = 0.4) {
@@ -1591,7 +1709,6 @@ For each provided Korean sentence:
       if (!bypassCache) {
         const cached = localStorage.getItem(cacheKey);
         if (cached) {
-          sourceModeLabel.textContent = "Cached generation";
           return JSON.parse(cached);
         }
       }
@@ -1614,8 +1731,7 @@ For each provided Korean sentence:
         target: generated.target,
         sentences: generated.sentences.map((s) => ({ ...s, tokens: [], analyzingTokens: true }))
       };
-      sourceModeLabel.textContent = "Sentences ready · Analyzing morphemes…";
-      renderAll(stagedData);
+      renderAll(stagedData, { query });
       setBanner("info", `Generated 5 sentences for "${query}". Running morpheme-analyzer…`);
 
       // Stage 2: korean-morpheme-analyzer
@@ -1649,7 +1765,6 @@ For each provided Korean sentence:
 
       localStorage.setItem(cacheKey, JSON.stringify(finalData));
       countCachedSets();
-      sourceModeLabel.textContent = "Live Gemini generation";
       return finalData;
     }
 
@@ -1663,7 +1778,6 @@ For each provided Korean sentence:
       if (!bypassCache) {
         const cached = localStorage.getItem(cacheKey);
         if (cached) {
-          sourceModeLabel.textContent = "Cached analysis";
           return JSON.parse(cached);
         }
       }
@@ -1707,56 +1821,86 @@ For each provided Korean sentence:
 
       localStorage.setItem(cacheKey, JSON.stringify(result));
       countCachedSets();
-      sourceModeLabel.textContent = "Live Gemini analysis";
       return result;
     }
 
-    function setMode(mode) {
-      currentMode = mode;
-      showingSavedOnly = false;
+    function setView(view, options = {}) {
+      currentView = view;
+      navGenerateBtn.classList.toggle("active", view === "generate");
+      navAnalyzeBtn.classList.toggle("active", view === "analyze");
+      navHistoryBtn.classList.toggle("active", view === "history");
+      navSavedBtn.classList.toggle("active", view === "saved");
+      navGenerateBtn.setAttribute("aria-current", view === "generate" ? "page" : "false");
+      navAnalyzeBtn.setAttribute("aria-current", view === "analyze" ? "page" : "false");
+      navHistoryBtn.setAttribute("aria-current", view === "history" ? "page" : "false");
+      navSavedBtn.setAttribute("aria-current", view === "saved" ? "page" : "false");
+
+      const isSearchView = view === "generate" || view === "analyze";
+      searchCard.classList.toggle("hidden", !isSearchView);
+      historyView.classList.toggle("hidden", view !== "history");
+      workspaceGrid.classList.toggle("hidden", view === "history");
+      savedViewHeader.classList.toggle("hidden", view !== "saved");
+      if (!isSearchView) setBanner(null, "");
+
       closeInspector();
 
-      const isGenerate = mode === "generate";
-      modeGenerateBtn.classList.toggle("active", isGenerate);
-      modeGenerateBtn.setAttribute("aria-selected", String(isGenerate));
-      modeAnalyzeBtn.classList.toggle("active", !isGenerate);
-      modeAnalyzeBtn.setAttribute("aria-selected", String(!isGenerate));
-
-      generatePresetsWrap.classList.toggle("hidden", !isGenerate);
-      generatePresetsWrap.classList.toggle("flex", isGenerate);
-      analyzePresetsWrap.classList.toggle("hidden", isGenerate);
-      analyzePresetsWrap.classList.toggle("flex", !isGenerate);
-
-      if (isGenerate) {
-        modeSkillHint.textContent = "Skills: sentences-generator → morpheme-analyzer";
-        targetInput.placeholder = "Enter a Korean verb, noun, particle, or pattern (e.g., 듣다, 에서, -기 때문에)...";
-        generateBtnLabel.textContent = "Generate";
-        const defaultTarget = "듣다";
-        handleTargetLoad(defaultTarget, { bypassCache: false });
-      } else {
-        modeSkillHint.textContent = "Skill: korean-morpheme-analyzer";
-        targetInput.placeholder = "Paste any Korean sentence to analyze its morphemes...";
+      if (view === "history") {
+        renderHistory();
+      } else if (view === "saved") {
+        targetSummary.classList.add("hidden");
+        renderSentences();
+      } else if (view === "analyze") {
+        currentMode = "analyze";
+        searchViewTitle.textContent = "Analyze";
+        searchViewSubtitle.textContent = "Break down any Korean sentence into its stems, particles, and conjugations.";
         generateBtnLabel.textContent = "Analyze";
-        const sampleSentence = Object.keys(ANALYZE_PRESET_DATA)[0];
-        handleTargetLoad(sampleSentence, { bypassCache: false });
+        targetInput.placeholder = "Paste or type any Korean sentence to break down its morphemes...";
+        if (!options.skipLoad) {
+          const keyToLoad = options.query || lastAnalyzeKey;
+          if (keyToLoad) {
+            handleTargetLoad(keyToLoad, { bypassCache: false, record: Boolean(options.record) });
+          } else {
+            currentData = null;
+            targetInput.value = "";
+            renderTargetSummary(null);
+            renderSentences();
+          }
+        }
+      } else {
+        currentMode = "generate";
+        searchViewTitle.textContent = "Generate";
+        searchViewSubtitle.textContent = "Explore a Korean verb, noun, particle, or grammar pattern through 5 contextual sentences.";
+        generateBtnLabel.textContent = "Generate";
+        targetInput.placeholder = "Enter a Korean verb, noun, particle, or pattern (e.g., 듣다, 에서, -기 때문에)...";
+        if (!options.skipLoad) {
+          const keyToLoad = options.query || lastGenerateKey;
+          if (keyToLoad) {
+            handleTargetLoad(keyToLoad, { bypassCache: false, record: Boolean(options.record) });
+          } else {
+            currentData = null;
+            targetInput.value = "";
+            renderTargetSummary(null);
+            renderSentences();
+          }
+        }
       }
+
+      window.scrollTo(0, 0);
+      if (topNav) topNav.classList.remove("nav-hidden");
+      lastScrollY = 0;
     }
 
-    async function handleTargetLoad(rawQuery, { bypassCache = false } = {}) {
+    async function handleTargetLoad(rawQuery, { bypassCache = false, record = true } = {}) {
       const query = (rawQuery || "").trim();
       if (!query) return;
 
-      showingSavedOnly = false;
-      syncSavedUI();
       targetInput.value = query;
-      syncPresetActive(query);
       closeInspector();
 
       if (currentMode === "analyze") {
         if (!bypassCache && ANALYZE_PRESET_DATA[query]) {
           setBanner(null, "");
-          sourceModeLabel.textContent = "Built-in sample";
-          renderAll(ANALYZE_PRESET_DATA[query]);
+          renderAll(ANALYZE_PRESET_DATA[query], { record, query });
           return;
         }
 
@@ -1765,7 +1909,7 @@ For each provided Korean sentence:
         try {
           const result = await fetchLiveSentenceAnalysis(query, { bypassCache });
           setBanner(null, "");
-          renderAll(result);
+          renderAll(result, { record, query });
         } catch (err) {
           setBanner("error", err.message || "Could not analyze sentence.");
         } finally {
@@ -1776,8 +1920,7 @@ For each provided Korean sentence:
 
       if (!bypassCache && PRESET_DATA[query]) {
         setBanner(null, "");
-        sourceModeLabel.textContent = "Built-in preset";
-        renderAll(PRESET_DATA[query]);
+        renderAll(PRESET_DATA[query], { record, query });
         return;
       }
 
@@ -1786,7 +1929,7 @@ For each provided Korean sentence:
       try {
         const result = await fetchLiveStudySet(query, { bypassCache });
         setBanner(null, "");
-        renderAll(result);
+        renderAll(result, { record, query });
       } catch (err) {
         setBanner("error", err.message || "Could not generate study set.");
       } finally {
@@ -1795,6 +1938,27 @@ For each provided Korean sentence:
     }
 
     /* Event Listeners */
+    navGenerateBtn.addEventListener("click", () => setView("generate"));
+    navAnalyzeBtn.addEventListener("click", () => setView("analyze"));
+    navHistoryBtn.addEventListener("click", () => setView("history"));
+    navSavedBtn.addEventListener("click", () => setView("saved"));
+
+    clearHistoryBtn.addEventListener("click", () => {
+      setHistoryItems([]);
+      renderHistory();
+    });
+
+    historyList.addEventListener("click", (e) => {
+      const itemBtn = e.target.closest(".history-item-btn");
+      if (!itemBtn) return;
+      const item = getHistoryItems()[Number(itemBtn.dataset.h)];
+      if (!item) return;
+      setView(item.mode === "analyze" ? "analyze" : "generate", {
+        query: item.query,
+        record: true
+      });
+    });
+
     keyToggleBtn.addEventListener("click", () => {
       keyDrawer.classList.toggle("hidden");
     });
@@ -1829,22 +1993,18 @@ For each provided Korean sentence:
       setBanner("info", "Cleared cached live study sets.");
     });
 
-    modeGenerateBtn.addEventListener("click", () => {
-      if (currentMode !== "generate") setMode("generate");
-    });
-
-    modeAnalyzeBtn.addEventListener("click", () => {
-      if (currentMode !== "analyze") setMode("analyze");
-    });
-
-    document.querySelectorAll(".category-tab[data-analyze-preset]").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        handleTargetLoad(tab.dataset.analyzePreset, { bypassCache: false });
-      });
+    roleCuesBtn.addEventListener("click", () => {
+      roleCuesActive = !roleCuesActive;
+      roleCuesBtn.classList.toggle("active-toggle", roleCuesActive);
+      roleCuesDot.style.backgroundColor = roleCuesActive ? "#D97757" : "#8E8B82";
+      sentencesFeed.classList.toggle("role-cues-on", roleCuesActive);
+      roleCuesLegend.classList.toggle("hidden", !roleCuesActive);
+      roleCuesLegend.classList.toggle("flex", roleCuesActive);
     });
 
     recallToggleBtn.addEventListener("click", () => {
       recallBlurActive = !recallBlurActive;
+      recallToggleBtn.classList.toggle("active-toggle", recallBlurActive);
       recallDot.style.backgroundColor = recallBlurActive ? "#D97757" : "#8E8B82";
       document.querySelectorAll(".translation-text").forEach((el) => {
         el.classList.toggle("translation-blur", recallBlurActive);
@@ -1853,54 +2013,65 @@ For each provided Korean sentence:
 
     searchForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      handleTargetLoad(targetInput.value, { bypassCache: false });
+      handleTargetLoad(targetInput.value, { bypassCache: false, record: true });
     });
 
     forceRefreshBtn.addEventListener("click", () => {
-      handleTargetLoad(targetInput.value, { bypassCache: true });
+      handleTargetLoad(targetInput.value, { bypassCache: true, record: true });
     });
 
-    document.querySelectorAll(".category-tab[data-preset]").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        handleTargetLoad(tab.dataset.preset, { bypassCache: false });
-      });
-    });
-
-    savedFilterBtn.addEventListener("click", () => {
-      showingSavedOnly = !showingSavedOnly;
-      closeInspector();
-      syncSavedUI();
-      syncPresetActive(targetInput.value.trim());
-      renderAll(currentData);
+    surpriseBtn.addEventListener("click", () => {
+      const isAnalyze = currentMode === "analyze";
+      const pool = Object.keys(isAnalyze ? ANALYZE_PRESET_DATA : PRESET_DATA);
+      if (!pool.length) return;
+      const currentQ = targetInput.value.trim();
+      const candidates = pool.length > 1 ? pool.filter((k) => k !== currentQ) : pool;
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      handleTargetLoad(pick, { bypassCache: false, record: true });
     });
 
     sentencesFeed.addEventListener("mouseover", (e) => {
-      const el = e.target.closest(".morpheme-token");
-      if (!el) return;
-      const tok = getTokenByCoords(el.dataset.s, el.dataset.t);
-      showHoverTooltip(tok, e.clientX, e.clientY);
+      const tokEl = e.target.closest(".morpheme-token");
+      if (!tokEl) return;
+      showHoverInspector(tokEl);
     });
 
-    sentencesFeed.addEventListener("mousemove", (e) => {
-      if (!hoverTooltip.classList.contains("visible")) return;
-      const el = e.target.closest(".morpheme-token");
-      if (!el) {
-        hideHoverTooltip();
-        return;
+    sentencesFeed.addEventListener("mouseout", (e) => {
+      const tokEl = e.target.closest(".morpheme-token");
+      if (!tokEl) return;
+      const related = e.relatedTarget?.closest?.(".morpheme-token");
+      if (related !== tokEl) {
+        hideHoverInspector();
       }
-      const tok = getTokenByCoords(el.dataset.s, el.dataset.t);
-      showHoverTooltip(tok, e.clientX, e.clientY);
     });
 
-    sentencesFeed.addEventListener("mouseleave", hideHoverTooltip);
+    sentencesFeed.addEventListener("mouseleave", hideHoverInspector);
 
     sentencesFeed.addEventListener("click", (e) => {
-      // Bookmark toggle
+      const list = getActiveSentenceList();
+
+      const copyBtn = e.target.closest(".copy-btn");
+      if (copyBtn) {
+        const s = list[Number(copyBtn.dataset.s)];
+        if (!s) return;
+        const textToCopy = [s.hangul, s.translationEn || s.translation, s.translationZh].filter(Boolean).join("\n");
+        navigator.clipboard?.writeText(textToCopy).catch(() => {});
+        const copyIcon = copyBtn.querySelector(".copy-icon");
+        const checkIcon = copyBtn.querySelector(".check-icon");
+        if (copyIcon && checkIcon) {
+          copyIcon.classList.add("hidden");
+          checkIcon.classList.remove("hidden");
+          setTimeout(() => {
+            copyIcon.classList.remove("hidden");
+            checkIcon.classList.add("hidden");
+          }, 1200);
+        }
+        return;
+      }
+
       const bookmarkBtn = e.target.closest(".bookmark-btn");
       if (bookmarkBtn) {
-        const sIdx = Number(bookmarkBtn.dataset.s);
-        const list = getActiveSentenceList();
-        const sentence = list[sIdx];
+        const sentence = list[Number(bookmarkBtn.dataset.s)];
         if (!sentence) return;
 
         const saved = getSavedSentences();
@@ -1908,25 +2079,29 @@ For each provided Korean sentence:
         if (existingIdx >= 0) {
           saved.splice(existingIdx, 1);
         } else {
-          saved.unshift(sentence);
+          saved.unshift({
+            ...sentence,
+            _sourceTarget: currentData?.target?.dictionaryForm || currentData?.target?.input || ""
+          });
         }
         setSavedSentences(saved);
+        if (currentView === "saved") {
+          closeInspector();
+        }
         renderSentences();
         return;
       }
 
-      // Translation individual reveal toggle when Active Recall is on
       const transEl = e.target.closest(".translation-text");
       if (transEl && recallBlurActive) {
         transEl.classList.toggle("translation-blur");
         return;
       }
 
-      // Morpheme inspection
       const tokEl = e.target.closest(".morpheme-token");
       if (!tokEl) return;
-      hideHoverTooltip();
-      openInspector(tokEl.dataset.s, tokEl.dataset.t);
+      hideHoverInspector();
+      openInspector(tokEl.dataset.s, tokEl.dataset.t, { scroll: true });
     });
 
     sentencesFeed.addEventListener("keydown", (e) => {
@@ -1934,31 +2109,61 @@ For each provided Korean sentence:
         const tokEl = e.target.closest(".morpheme-token");
         if (tokEl) {
           e.preventDefault();
-          openInspector(tokEl.dataset.s, tokEl.dataset.t);
+          openInspector(tokEl.dataset.s, tokEl.dataset.t, { scroll: true });
         }
-      }
-    });
-
-    prevTokenBtn.addEventListener("click", () => {
-      if (!selectedCoords || selectedCoords.tIndex <= 0) return;
-      openInspector(selectedCoords.sIndex, selectedCoords.tIndex - 1);
-    });
-
-    nextTokenBtn.addEventListener("click", () => {
-      if (!selectedCoords) return;
-      const list = getActiveSentenceList();
-      const tokens = list?.[selectedCoords.sIndex]?.tokens || [];
-      if (selectedCoords.tIndex < tokens.length - 1) {
-        openInspector(selectedCoords.sIndex, selectedCoords.tIndex + 1);
       }
     });
 
     inspCloseBtn.addEventListener("click", closeInspector);
 
+    window.addEventListener("resize", () => {
+      if (selectedCoords) alignInspectorToSentence(selectedCoords.sIndex);
+      else if (window.innerWidth < 768) inspectorShell.style.transform = "";
+    });
+
+    window.addEventListener("scroll", hideHoverInspector, { passive: true });
+
+    let lastScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+    window.addEventListener("scroll", () => {
+      if (!topNav) return;
+      const currentY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+      const delta = currentY - lastScrollY;
+      if (currentY <= 8) {
+        topNav.classList.remove("nav-hidden");
+      } else if (delta > 4 && currentY > topNav.offsetHeight) {
+        topNav.classList.add("nav-hidden");
+      } else if (delta < -2) {
+        topNav.classList.remove("nav-hidden");
+      }
+      lastScrollY = currentY;
+    }, { passive: true });
+
+    document.addEventListener("click", (e) => {
+      if (!inspectorShell.classList.contains("open")) return;
+      if (e.target.closest("#inspectorShell")) return;
+      if (e.target.closest(".morpheme-token")) return;
+      if (e.target.closest("header, #searchForm, #historyList")) return;
+      closeInspector();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "Escape") closeInspector();
+      if (e.key === "ArrowLeft" && selectedCoords && selectedCoords.tIndex > 0) {
+        openInspector(selectedCoords.sIndex, selectedCoords.tIndex - 1);
+      }
+      if (e.key === "ArrowRight" && selectedCoords) {
+        const tokens = getActiveSentenceList()[selectedCoords.sIndex]?.tokens || [];
+        if (selectedCoords.tIndex < tokens.length - 1) {
+          openInspector(selectedCoords.sIndex, selectedCoords.tIndex + 1);
+        }
+      }
+    });
+
     /* Initialize */
     syncApiKeyUI();
-    syncSavedUI();
-    renderAll(PRESET_DATA["듣다"]);
+    updateNavCounts();
+    setView("generate");
   </script>
 </body>
 </html>
