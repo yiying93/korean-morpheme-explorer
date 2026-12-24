@@ -600,6 +600,22 @@
     const CACHE_PREFIX = "kme_claude_study_cache_v2_";
     const ANALYZE_CACHE_PREFIX = "kme_claude_analyze_cache_v2_";
     const SAVED_SENTENCES_KEY = "kme_claude_saved_sentences_v1";
+    const MODEL_QUOTA_KEY = "kme_model_quota_v1";
+
+    /* Stage 1 uses high-RPD Flash-Lite models; Stage 2 dynamically routes across stronger 20-RPD models first, then falls back to Flash-Lite */
+    const STAGE1_MODEL_POOL = [
+      { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite", rpm: 15, rpd: 500 },
+      { id: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash Lite", rpm: 15, rpd: 500 }
+    ];
+
+    const STAGE2_MODEL_POOL = [
+      { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", rpm: 5, rpd: 20 },
+      { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen", rpm: 5, rpd: 20 },
+      { id: "gemini-helium", label: "Gemini Helium", rpm: 5, rpd: 20 },
+      { id: "gemini-3.6-flash", label: "Gemini 3.6 Flash", rpm: 5, rpd: 20 },
+      { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite", rpm: 15, rpd: 500 },
+      { id: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash Lite", rpm: 15, rpd: 500 }
+    ];
     const HISTORY_KEY = "kme_claude_history_v1";
 
     /* Pre-loaded curated datasets for the 3 core presets */
@@ -1280,6 +1296,9 @@ For each provided Korean sentence:
       const zhBadge = t.isSinoKorean && t.zh
         ? `<span class="font-hangul text-xs font-medium px-3 py-1 rounded-full bg-[#D97757] text-white">源 ${escapeHtml(t.zh)}</span>`
         : "";
+      const modelBadge = data.analyzedByModel
+        ? `<span class="font-code text-[10px] uppercase tracking-[1px] px-2.5 py-1 rounded-full bg-[#FAF9F5] text-[#5E5D59] border border-[#E5E2D9]">Analyzed: ${escapeHtml(data.analyzedByModel)}</span>`
+        : "";
 
       targetSummary.innerHTML = `
         <div class="flex items-baseline flex-wrap gap-3 mb-2">
@@ -1288,6 +1307,7 @@ For each provided Korean sentence:
           </h2>
           ${t.type ? `<span class="font-code text-[11px] uppercase tracking-[1.4px] px-2.5 py-1 rounded-full bg-[#F0EEE6] text-[#5E5D59] border border-[#E5E2D9]">${escapeHtml(t.type)}</span>` : ""}
           ${zhBadge}
+          ${modelBadge}
         </div>
         <p class="text-[15px] text-[#3D3D3A] m-0 leading-[1.6] max-w-[68ch]">
           ${escapeHtml(t.stemNotes || "")}
@@ -1669,8 +1689,8 @@ For each provided Korean sentence:
       hoverTooltip.setAttribute("aria-hidden", "true");
     }
 
-    async function callGeminiStructured(apiKey, systemInstruction, userPrompt, schema, temperature = 0.4) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    async function callGeminiStructured(apiKey, modelId, systemInstruction, userPrompt, schema, temperature = 0.4) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1687,7 +1707,10 @@ For each provided Korean sentence:
 
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error(`Gemini API request failed (${res.status}): ${errText}`);
+        const err = new Error(`Gemini API request failed (${res.status}): ${errText}`);
+        err.status = res.status;
+        err.body = errText;
+        throw err;
       }
 
       const payload = await res.json();
@@ -1697,6 +1720,107 @@ For each provided Korean sentence:
       }
 
       return JSON.parse(jsonText);
+    }
+
+    function getPacificDayKey() {
+      try {
+        return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
+      } catch {
+        return new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    function loadQuotaState() {
+      const today = getPacificDayKey();
+      let state = {};
+      try {
+        state = JSON.parse(localStorage.getItem(MODEL_QUOTA_KEY) || "{}");
+      } catch {
+        state = {};
+      }
+      if (state._dayKey !== today) {
+        return { _dayKey: today, models: {} };
+      }
+      return { _dayKey: today, models: state.models || {} };
+    }
+
+    function saveQuotaState(state) {
+      try {
+        localStorage.setItem(MODEL_QUOTA_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function getModelRecord(state, modelId) {
+      if (!state.models[modelId]) {
+        state.models[modelId] = { rpdUsed: 0, recentTs: [], cooldownUntil: 0, disabledToday: false };
+      }
+      const rec = state.models[modelId];
+      const oneMinuteAgo = Date.now() - 60000;
+      rec.recentTs = (rec.recentTs || []).filter((ts) => ts > oneMinuteAgo);
+      return rec;
+    }
+
+    function isModelEligible(rec, modelSpec, now) {
+      if (rec.disabledToday) return false;
+      if ((rec.cooldownUntil || 0) > now) return false;
+      if ((rec.rpdUsed || 0) >= modelSpec.rpd) return false;
+      if ((rec.recentTs || []).length >= modelSpec.rpm) return false;
+      return true;
+    }
+
+    async function callGeminiWithPool(apiKey, pool, systemInstruction, userPrompt, schema, temperature = 0.4) {
+      const state = loadQuotaState();
+      const now = Date.now();
+      const candidates = pool.filter((m) => isModelEligible(getModelRecord(state, m.id), m, now));
+
+      if (!candidates.length) {
+        throw new Error("All models in the pool have reached their local RPM/RPD rate limit or cooldown. Try again in a minute.");
+      }
+
+      let lastErr = null;
+      for (const model of candidates) {
+        const rec = getModelRecord(state, model.id);
+        rec.recentTs.push(Date.now());
+        rec.rpdUsed = (rec.rpdUsed || 0) + 1;
+        saveQuotaState(state);
+
+        try {
+          const data = await callGeminiStructured(apiKey, model.id, systemInstruction, userPrompt, schema, temperature);
+          return { data, model };
+        } catch (err) {
+          lastErr = err;
+          const status = err.status || 0;
+          const bodyLower = String(err.body || err.message || "").toLowerCase();
+
+          if (status === 429) {
+            if (bodyLower.includes("perday") || bodyLower.includes("per_day") || bodyLower.includes("rpd") || bodyLower.includes("daily")) {
+              rec.rpdUsed = model.rpd;
+            } else {
+              rec.cooldownUntil = Date.now() + 65000;
+            }
+            saveQuotaState(state);
+            continue;
+          }
+
+          if (status === 404 || (status === 400 && bodyLower.includes("not found"))) {
+            rec.disabledToday = true;
+            saveQuotaState(state);
+            continue;
+          }
+
+          if (status === 503 || status === 500) {
+            rec.cooldownUntil = Date.now() + 30000;
+            saveQuotaState(state);
+            continue;
+          }
+
+          throw err;
+        }
+      }
+
+      throw lastErr || new Error("No available Gemini model succeeded.");
     }
 
     async function fetchLiveStudySet(query, { bypassCache = false } = {}) {
@@ -1713,9 +1837,10 @@ For each provided Korean sentence:
         }
       }
 
-      // Stage 1: korean-sentences-generator
-      const generated = await callGeminiStructured(
+      // Stage 1: korean-sentences-generator (high-RPD Flash-Lite pool)
+      const { data: generated } = await callGeminiWithPool(
         apiKey,
+        STAGE1_MODEL_POOL,
         SENTENCE_GEN_INSTRUCTION,
         `Generate 5 natural Korean example sentences for target: ${query}`,
         SENTENCE_GEN_SCHEMA,
@@ -1732,15 +1857,16 @@ For each provided Korean sentence:
         sentences: generated.sentences.map((s) => ({ ...s, tokens: [], analyzingTokens: true }))
       };
       renderAll(stagedData, { query });
-      setBanner("info", `Generated 5 sentences for "${query}". Running morpheme-analyzer…`);
+      setBanner("info", `Generated 5 sentences for "${query}". Choosing best available model for morpheme analysis…`);
 
-      // Stage 2: korean-morpheme-analyzer
+      // Stage 2: korean-morpheme-analyzer (dynamic rate-limit-aware pool)
       const sentenceListPrompt = generated.sentences
         .map((s) => `${s.id}: ${s.hangul}`)
         .join("\n");
 
-      const analyzed = await callGeminiStructured(
+      const { data: analyzed, model: stage2Model } = await callGeminiWithPool(
         apiKey,
+        STAGE2_MODEL_POOL,
         MORPHEME_ANALYZER_INSTRUCTION,
         `Analyze the following Korean sentences into granular morphemes:\n${sentenceListPrompt}`,
         MORPHEME_ANALYZER_SCHEMA,
@@ -1753,6 +1879,7 @@ For each provided Korean sentence:
 
       const finalData = {
         target: generated.target,
+        analyzedByModel: stage2Model.label,
         sentences: generated.sentences.map((s) => {
           const match = analysisById.get(s.id);
           return {
@@ -1782,8 +1909,9 @@ For each provided Korean sentence:
         }
       }
 
-      const analyzed = await callGeminiStructured(
+      const { data: analyzed, model: stage2Model } = await callGeminiWithPool(
         apiKey,
+        STAGE2_MODEL_POOL,
         MORPHEME_ANALYZER_INSTRUCTION,
         `Analyze this Korean sentence into granular morphemes:\na1: ${sentenceText}`,
         MORPHEME_ANALYZER_SCHEMA,
@@ -1796,6 +1924,7 @@ For each provided Korean sentence:
       }
 
       const result = {
+        analyzedByModel: stage2Model.label,
         target: {
           input: sentenceText,
           type: "sentence analysis",
